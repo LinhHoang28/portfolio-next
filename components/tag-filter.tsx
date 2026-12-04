@@ -8,11 +8,16 @@ type Props = {
 
 export function TagFilter({ tags, activeTag = '' }: Props) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div
+      role="group"
+      aria-label="Lọc dự án theo thẻ"
+      className="flex flex-wrap gap-2"
+    >
       <Button
         asChild
         size="sm"
         variant={activeTag === '' ? 'default' : 'outline'}
+        className="cursor-pointer"
       >
         <Link href="/projects" aria-current={activeTag === '' ? 'page' : undefined}>
           Tất cả
@@ -21,8 +26,8 @@ export function TagFilter({ tags, activeTag = '' }: Props) {
       {tags.map((tag) => {
         const isActive = tag === activeTag;
         const href = isActive
-          ? '/projects'
-          : `/projects?tag=${encodeURIComponent(tag)}`;
+          ? ('/projects' as const)
+          : ({ pathname: '/projects', query: { tag } } as const);
 
         return (
           <Button
@@ -30,6 +35,7 @@ export function TagFilter({ tags, activeTag = '' }: Props) {
             asChild
             size="sm"
             variant={isActive ? 'default' : 'outline'}
+            className="cursor-pointer font-mono text-xs"
           >
             <Link href={href} aria-current={isActive ? 'page' : undefined}>
               {tag}

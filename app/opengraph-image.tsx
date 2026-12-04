@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
+import { siteConfig } from '@/lib/site';
 
-export const alt = 'Portfolio cá nhân';
+export const alt = `${siteConfig.name} — ${siteConfig.title}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -13,17 +14,69 @@ export default function OpenGraphImage() {
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          padding: '80px',
-          background: '#0a0a0a',
+          justifyContent: 'space-between',
+          padding: '72px 80px',
+          background: 'linear-gradient(135deg, #09090b 0%, #18181b 100%)',
           color: '#fafafa',
         }}
       >
-        <div style={{ fontSize: 64, fontWeight: 700, marginBottom: 20 }}>
-          Portfolio cá nhân
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '52px',
+              height: '52px',
+              borderRadius: '12px',
+              border: '1px solid #3f3f46',
+              background: '#27272a',
+              fontSize: '22px',
+              fontWeight: 700,
+            }}
+          >
+            {siteConfig.brandMark}
+          </div>
+          <div style={{ fontSize: '24px', color: '#a1a1aa' }}>
+            {siteConfig.role}
+          </div>
         </div>
-        <div style={{ fontSize: 32, color: '#a1a1aa' }}>
-          Giới thiệu bản thân và các dự án Web / Next.js
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div style={{ fontSize: '68px', fontWeight: 700, lineHeight: 1.1 }}>
+            {siteConfig.name}
+          </div>
+          <div
+            style={{
+              fontSize: '30px',
+              color: '#d4d4d8',
+              maxWidth: '900px',
+              lineHeight: 1.35,
+            }}
+          >
+            {siteConfig.description}
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderTop: '1px solid #27272a',
+            paddingTop: '24px',
+            fontSize: '20px',
+            color: '#a1a1aa',
+          }}
+        >
+          <div>Next.js 16 · React 19 · Embedded &amp; Signal Processing</div>
+          <div style={{ color: '#34d399' }}>{siteConfig.location}</div>
         </div>
       </div>
     ),

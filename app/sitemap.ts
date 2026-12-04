@@ -1,16 +1,27 @@
 import type { MetadataRoute } from 'next';
-import { projects } from '@/lib/project';
+import { getAllProjects } from '@/lib/project';
 import { siteUrl } from '@/lib/site';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ['', '/about', '/projects'].map((route) => ({
+const SITE_LAST_MODIFIED = new Date('2026-12-04');
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await getAllProjects();
+
+  const staticRoutes: MetadataRoute.Sitemap = [
+    '',
+    '/about',
+    '/projects',
+    '/resume',
+  ].map((route) => ({
     url: `${siteUrl}${route}`,
-    lastModified: new Date(),
+    lastModified: SITE_LAST_MODIFIED,
   }));
 
-  const projectRoutes = projects.map((project) => ({
+  const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${siteUrl}/projects/${project.slug}`,
-    lastModified: new Date(),
+    lastModified: project.updatedAt
+      ? new Date(project.updatedAt)
+      : SITE_LAST_MODIFIED,
   }));
 
   return [...staticRoutes, ...projectRoutes];

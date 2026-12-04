@@ -6,17 +6,20 @@ import { Button } from '@/components/ui/button';
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme === 'dark';
+  const isDark = resolvedTheme === 'dark';
 
   return (
     <Button
+      type="button"
       variant="ghost"
       size="icon"
       aria-label="Đổi giao diện sáng/tối"
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      title="Đổi giao diện sáng/tối"
+      className="cursor-pointer"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
     >
-      <Sun className="dark:hidden" />
-      <Moon className="hidden dark:block" />
+      <Sun className="size-4 dark:hidden" />
+      <Moon className="hidden size-4 dark:block" />
     </Button>
   );
 }
