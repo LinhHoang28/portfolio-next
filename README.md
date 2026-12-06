@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio cá nhân (Next.js 16 + React 19)
 
-## Getting Started
+Portfolio song ngữ Việt–Anh (`/vi`, `/en`) xây dựng bằng **Next.js 16.5 (App Router + Turbopack)**, **React 19.3**, **TypeScript** và **Tailwind CSS v4**.
 
-First, run the development server:
+## Lệnh thường dùng
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev           # Chạy môi trường phát triển
+npm run build         # Build production (Next.js Cache Components + PPR)
+npm run lint          # Kiểm tra ESLint
+npm run i18n:check    # Kiểm tra khớp khóa giữa vi.json và en.json
+npm run content:check # Liệt kê các trường còn null hoặc còn TODO(...)
+npm run cv:pdf        # Xuất PDF 1 trang A4 vào public/cv/ (khi next start đang chạy & đã cài playwright)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cấu trúc nội dung & cơ chế "thiếu thì ẩn"
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Toàn bộ dữ liệu cá nhân, học vấn, kỹ năng, dự án và CV được quản lý tập trung tại `content/`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `null`: Chưa có dữ liệu thật → giao diện tự động ẩn mục tương ứng và `npm run content:check` sẽ báo để bạn bổ sung sau.
+- `undefined` (bỏ trống trường): Không áp dụng cho mục đó → ẩn và không báo thiếu.
+- Chuỗi chứa `TODO(...)`: Hiển thị trong môi trường phát triển (`npm run dev`), nhưng **tự động ẩn ở bản production (`NODE_ENV === 'production'`)** đối với các dự án chưa duyệt xong nội dung. Khi kiểm tra nghiêm ngặt trong CI, có thể chạy `STRICT_CONTENT=1 npm run content:check`.
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+## Biến môi trường & gửi liên hệ
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sao chép `.env.example` thành `.env.local` (không commit `.env.local` lên Git):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cp .env.example .env.local
+```
 
-## Deploy on Vercel
+- `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (hoặc `CONTACT_WEBHOOK_URL`): Dùng để gửi email thực tế từ Server Action (`app/actions/contact.ts`) mà không làm lộ địa chỉ nhận ra client.
+- **Cơ chế dự phòng (`mailto:`)**: Nếu chưa cấu hình khóa gửi thư trên server và `profile.email` có giá trị, form liên hệ tự động chuyển sang nút mở ứng dụng email với tiêu đề và nội dung điền sẵn.
+- **Giới hạn chống spam**: Form kiểm tra honeypot, thời gian điền tối thiểu (2 giây) và rate limit theo IP trong bộ nhớ (`3 yêu cầu / 10 phút`). Lưu ý rằng bộ nhớ theo process không được chia sẻ giữa các instance serverless; nếu deploy quy mô lớn hãy thay bằng Redis/Upstash.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Cờ tính năng (`content/site.ts`)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Các tính năng phụ trợ được bật/tắt tập trung qua `site.features`:
+
+- `contact`, `lab`, `github`: Đang bật (`true`); khi đặt `false`, route trả `404` và mọi liên kết ở Header, Footer, Command Palette và `sitemap.xml` đều tự ẩn.
+- `pointCloud`, `notes`, `testimonials`, `analytics`: Giữ `false` cho đến khi bổ sung dữ liệu thật.

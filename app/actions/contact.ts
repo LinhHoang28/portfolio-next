@@ -1,31 +1,31 @@
 'use server';
 
 import { after } from 'next/server';
+import { headers } from 'next/headers';
 import { z } from 'zod';
+import { defaultLocale, hasLocale, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/get-dictionary';
 import { deliverContactMessage } from '@/lib/contact';
 
-const contactSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Vui lòng nhập họ tên tối thiểu 2 ký tự.')
-    .max(80, 'Họ tên không vượt quá 80 ký tự.'),
-  email: z
-    .string()
-    .trim()
-    .email('Email chưa hợp lệ (ví dụ: ten@example.com).')
-    .max(120, 'Email quá dài.'),
-  subject: z
-    .string()
-    .trim()
-    .min(3, 'Vui lòng nhập chủ đề tối thiểu 3 ký tự.')
-    .max(120, 'Chủ đề không vượt quá 120 ký tự.'),
-  message: z
-    .string()
-    .trim()
-    .min(10, 'Nội dung tin nhắn cần ít nhất 10 ký tự.')
-    .max(2000, 'Nội dung không vượt quá 2000 ký tự.'),
-});
+const MIN_FILL_MS = 2000;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX_REQUESTS = 3;
+
+// Lưu vết giới hạn tốc độ theo IP trong bộ nhớ tiến trình (không chia sẻ giữa các serverless instance)
+const ipHistory = new Map<string, number[]>();
+
+function isRateLimited(ip: string, now: number): boolean {
+  const recent = (ipHistory.get(ip) ?? []).filter(
+    (ts) => now - ts < RATE_WINDOW_MS,
+  );
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    ipHistory.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  ipHistory.set(ip, recent);
+  return false;
+}
 
 export type ContactFormState = {
   status: 'idle' | 'success' | 'error';
@@ -48,14 +48,9 @@ export async function submitContactAction(
   _prevState: ContactFormState,
   formData: FormData,
 ): Promise<ContactFormState> {
-  // Honeypot anti-spam: bot tự động điền trường ẩn này sẽ bị bỏ qua im lặng
-  const honeypot = String(formData.get('website') ?? '').trim();
-  if (honeypot.length > 0) {
-    return {
-      status: 'success',
-      message: 'Đã tiếp nhận thông tin. Cảm ơn bạn!',
-    };
-  }
+  const rawLang = String(formData.get('lang') ?? defaultLocale);
+  const lang: Locale = hasLocale(rawLang) ? rawLang : defaultLocale;
+  const dict = await getDictionary(lang);
 
   const rawValues = {
     name: String(formData.get('name') ?? ''),
@@ -64,12 +59,70 @@ export async function submitContactAction(
     message: String(formData.get('message') ?? ''),
   };
 
+  // Honeypot anti-bot
+  const honeypot = String(formData.get('website') ?? '').trim();
+  if (honeypot.length > 0) {
+    return {
+      status: 'success',
+      message: dict.contact.honeypotSuccess,
+    };
+  }
+
+  // Thời gian điền tối thiểu (chống submit tức thì của bot)
+  const startedAt = Number(formData.get('startedAt') ?? 0);
+  const now = Date.now();
+  if (Number.isFinite(startedAt) && startedAt > 0 && now - startedAt < MIN_FILL_MS) {
+    return {
+      status: 'error',
+      message: dict.contact.errTooFast,
+      values: rawValues,
+    };
+  }
+
+  // Giới hạn tốc độ đơn giản theo IP
+  const headerStore = await headers();
+  const forwarded = headerStore.get('x-forwarded-for');
+  const clientIp =
+    forwarded?.split(',')[0]?.trim() ||
+    headerStore.get('x-real-ip') ||
+    'unknown';
+  if (isRateLimited(clientIp, now)) {
+    return {
+      status: 'error',
+      message: dict.contact.errRateLimit,
+      values: rawValues,
+    };
+  }
+
+  const contactSchema = z.object({
+    name: z
+      .string()
+      .trim()
+      .min(2, dict.contact.errNameMin)
+      .max(80, dict.contact.errNameMax),
+    email: z
+      .string()
+      .trim()
+      .email(dict.contact.errEmail)
+      .max(120, dict.contact.errEmailMax),
+    subject: z
+      .string()
+      .trim()
+      .min(3, dict.contact.errSubjectMin)
+      .max(120, dict.contact.errSubjectMax),
+    message: z
+      .string()
+      .trim()
+      .min(10, dict.contact.errMessageMin)
+      .max(2000, dict.contact.errMessageMax),
+  });
+
   const parsed = contactSchema.safeParse(rawValues);
   if (!parsed.success) {
     const flattened = z.flattenError(parsed.error);
     return {
       status: 'error',
-      message: 'Vui lòng kiểm tra lại các trường bị đánh dấu bên dưới.',
+      message: dict.contact.errCheckFields,
       errors: flattened.fieldErrors,
       values: rawValues,
     };
@@ -77,10 +130,9 @@ export async function submitContactAction(
 
   const payload = {
     ...parsed.data,
-    submittedAt: new Date().toISOString(),
+    submittedAt: new Date(now).toISOString(),
   };
 
-  // Thực thi gửi email/webhook/ghi DB ở hậu trường để UI phản hồi ngay lập tức
   after(async () => {
     const result = await deliverContactMessage(payload);
     if (!result.delivered) {
@@ -90,6 +142,6 @@ export async function submitContactAction(
 
   return {
     status: 'success',
-    message: 'Đã gửi tin nhắn thành công. Mình sẽ phản hồi sớm nhất có thể!',
+    message: dict.contact.successMessage,
   };
 }

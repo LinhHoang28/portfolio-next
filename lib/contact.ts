@@ -10,15 +10,19 @@ export type DeliveryResult =
   | { delivered: true; channel: 'webhook' | 'resend' | 'stub' }
   | { delivered: false; channel: 'webhook' | 'resend'; reason: string };
 
-/**
- * Adapter gửi tin nhắn liên hệ chạy ở hậu trường (qua `after()`).
- * Hỗ trợ sẵn Webhook (Discord/Slack/Telegram/API riêng) hoặc Resend API qua biến môi trường.
- * Khi bạn kết nối Database hoặc dịch vụ email sau này, chỉ cần cập nhật hàm này.
- */
+export function isContactDeliveryConfigured(): boolean {
+  const hasWebhook = Boolean(process.env.CONTACT_WEBHOOK_URL?.trim());
+  const hasResend = Boolean(
+    process.env.RESEND_API_KEY?.trim() &&
+      (process.env.CONTACT_TO?.trim() || process.env.CONTACT_TO_EMAIL?.trim()),
+  );
+  return hasWebhook || hasResend;
+}
+
 export async function deliverContactMessage(
   payload: ContactPayload,
 ): Promise<DeliveryResult> {
-  const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
+  const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
   if (webhookUrl) {
     try {
       const res = await fetch(webhookUrl, {
@@ -42,8 +46,9 @@ export async function deliverContactMessage(
     }
   }
 
-  const resendKey = process.env.RESEND_API_KEY;
-  const toEmail = process.env.CONTACT_TO_EMAIL;
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const toEmail =
+    process.env.CONTACT_TO?.trim() ?? process.env.CONTACT_TO_EMAIL?.trim();
   if (resendKey && toEmail) {
     try {
       const res = await fetch('https://api.resend.com/emails', {
@@ -53,7 +58,10 @@ export async function deliverContactMessage(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: process.env.CONTACT_FROM_EMAIL ?? 'Portfolio <onboarding@resend.dev>',
+          from:
+            process.env.CONTACT_FROM?.trim() ??
+            process.env.CONTACT_FROM_EMAIL?.trim() ??
+            'Portfolio <onboarding@resend.dev>',
           to: [toEmail],
           reply_to: payload.email,
           subject: `[Portfolio] ${payload.subject}`,
@@ -73,7 +81,6 @@ export async function deliverContactMessage(
     }
   }
 
-  // Chế độ chờ cấu hình (khi chưa gắn Database / Webhook / Resend API Key)
   console.info('[contact:stub]', {
     name: payload.name,
     email: payload.email,

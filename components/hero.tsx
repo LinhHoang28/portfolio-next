@@ -1,98 +1,102 @@
 import Link from 'next/link';
-import { ArrowRight, Cpu, Globe, Mail, Waves } from 'lucide-react';
+import type { Route } from 'next';
+import { ArrowRight } from 'lucide-react';
+import type { Locale } from '@/i18n/config';
+import type { Dictionary } from '@/i18n/get-dictionary';
+import { site } from '@/content/site';
+import {
+  PhysicsCanvas,
+  type PhysicsCanvasLabels,
+} from '@/components/physics-canvas';
 import { Button } from '@/components/ui/button';
-import { siteConfig } from '@/lib/site';
 
-const focusAreas = [
-  {
-    icon: Cpu,
-    title: 'Hệ thống nhúng',
-    description: 'Thiết kế firmware, giao tiếp phần cứng và tối ưu tài nguyên thời gian thực.',
-  },
-  {
-    icon: Waves,
-    title: 'Mô phỏng & Tín hiệu',
-    description: 'Mô hình hóa vật lý, phân tích dữ liệu và xử lý tín hiệu số.',
-  },
-  {
-    icon: Globe,
-    title: 'Web & Next.js',
-    description: 'Xây dựng ứng dụng web hiệu năng cao với React, Next.js App Router và TypeScript.',
-  },
-];
+export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const canvasLabels: PhysicsCanvasLabels = {
+    canvasAria: dict.hero.canvasAria,
+    interactHint: dict.hero.interactHint,
+    appliedTechLabel: dict.hero.appliedTechLabel,
+    modes: {
+      waves: {
+        label: dict.hero.modeWavesLabel,
+        equation: dict.hero.modeWavesEq,
+        tech: dict.hero.modeWavesTech,
+      },
+      dynamics: {
+        label: dict.hero.modeDynamicsLabel,
+        equation: dict.hero.modeDynamicsEq,
+        tech: dict.hero.modeDynamicsTech,
+      },
+      quantum: {
+        label: dict.hero.modeQuantumLabel,
+        equation: dict.hero.modeQuantumEq,
+        tech: dict.hero.modeQuantumTech,
+      },
+    },
+  };
 
-export function Hero() {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden border-b py-14 sm:py-20"
+      className="relative overflow-x-clip border-b pt-8 pb-12 sm:pt-12 sm:pb-16"
     >
       <div
         aria-hidden
         className="bg-engineering-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]"
       />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.045),transparent_68%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.075),transparent_68%)]"
+      />
 
-      <div className="mx-auto max-w-3xl text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border bg-card/80 px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur-xs">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-          </span>
-          <span>{siteConfig.availability}</span>
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        {/* Left Column: Engineering Physics Manifesto & CTAs */}
+        <div className="text-left lg:col-span-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1 font-mono text-xs font-medium text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur-xs">
+            <span className="relative flex size-2 shrink-0">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+            </span>
+            <span>{dict.hero.eyebrow}</span>
+          </div>
+
+          <h1 className="mt-5 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.5rem] lg:leading-[1.14]">
+            {dict.hero.headlineBefore}{' '}
+            <span className="text-blue-600 dark:text-blue-400">
+              {dict.hero.headlineAccent}
+            </span>
+            {dict.hero.headlineAfter}
+          </h1>
+
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground text-pretty">
+            {dict.hero.subtitle}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Button asChild size="lg" className="cursor-pointer">
+              <a href="#featured">
+                {dict.hero.ctaProjects}
+                <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover/button:translate-x-0.5" />
+              </a>
+            </Button>
+
+            {site.features.lab && (
+              <Button asChild variant="outline" size="lg" className="cursor-pointer">
+                <Link
+                  href={`/${lang}/lab` as Route}
+                  transitionTypes={['nav-forward']}
+                >
+                  {dict.hero.ctaLab}
+                  <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover/button:translate-x-0.5" />
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
 
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-          Xin chào, mình là {siteConfig.name}
-        </h1>
-
-        <p className="mt-2 font-mono text-xs tracking-wide text-muted-foreground sm:text-sm">
-          {siteConfig.role}
-        </p>
-
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
-          Mình quan tâm đến hệ thống nhúng, mô phỏng kỹ thuật, xử lý tín hiệu và
-          phát triển web hiện đại với React / Next.js.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button asChild size="lg" className="cursor-pointer">
-            <Link href="/projects" transitionTypes={['nav-forward']}>
-              Xem dự án
-              <ArrowRight className="size-4" />
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="lg" className="cursor-pointer">
-            <a href="#contact">
-              <Mail className="size-4" />
-              Liên hệ
-            </a>
-          </Button>
-          <Button asChild variant="ghost" size="lg" className="cursor-pointer">
-            <Link href="/about" transitionTypes={['nav-forward']}>
-              Về bản thân
-            </Link>
-          </Button>
+        {/* Right Column: Interactive Physics-to-Technology Canvas */}
+        <div className="lg:col-span-7">
+          <PhysicsCanvas labels={canvasLabels} />
         </div>
-      </div>
-
-      <div className="mt-12 grid gap-4 sm:grid-cols-3">
-        {focusAreas.map((area) => {
-          const Icon = area.icon;
-          return (
-            <div
-              key={area.title}
-              className="rounded-xl border bg-card/70 p-4 text-left backdrop-blur-xs transition-colors hover:border-foreground/25"
-            >
-              <div className="mb-2.5 inline-flex size-8 items-center justify-center rounded-lg border bg-muted/60 text-foreground">
-                <Icon className="size-4" />
-              </div>
-              <h2 className="text-sm font-semibold">{area.title}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {area.description}
-              </p>
-            </div>
-          );
-        })}
       </div>
     </section>
   );
