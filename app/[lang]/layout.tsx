@@ -14,8 +14,8 @@ import { site } from '@/content/site';
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfbfc' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+    { media: '(prefers-color-scheme: light)', color: '#F7F5F0' },
+    { media: '(prefers-color-scheme: dark)', color: '#14130F' },
   ],
 };
 
@@ -31,14 +31,15 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
 
-  const siteTitle = `${profile.displayName} — ${pick(profile.title, lang)}`;
+  const dict = await getDictionary(lang);
+  const siteTitle = `${dict.site.name} — ${pick(profile.title, lang)}`;
   const description = pick(profile.summary, lang);
 
   return {
     metadataBase: new URL(site.url),
     title: {
       default: siteTitle,
-      template: `%s · ${profile.displayName}`,
+      template: `%s | ${dict.site.name}`,
     },
     description,
     openGraph: {
@@ -64,8 +65,13 @@ export default async function LangRootLayout({
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={lang} className={`font-sans ${fontVariables}`} suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col">
+    <html
+      lang={lang}
+      className={fontVariables}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <body className="flex min-h-screen flex-col font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <DictionaryProvider
             lang={lang}
@@ -86,7 +92,7 @@ export default async function LangRootLayout({
               {dict.nav.skipToContent}
             </a>
             <SiteHeader lang={lang} dict={dict} />
-            <div id="main-content" className="flex-1">
+            <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
               {children}
             </div>
             {modal}

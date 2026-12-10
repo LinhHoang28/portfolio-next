@@ -7,7 +7,8 @@ import {
   useSyncExternalStore,
   type PointerEvent,
 } from 'react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/theme-provider';
+import { readCanvasPalette, type CanvasPalette } from '@/lib/css-tokens';
 import { cn } from '@/lib/utils';
 
 export type PhysicsMode = 'waves' | 'dynamics' | 'quantum';
@@ -128,10 +129,10 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
 
     resize();
 
-    const drawGrid = (isDark: boolean) => {
-      const gridStroke = isDark
-        ? 'rgba(255, 255, 255, 0.055)'
-        : 'rgba(9, 9, 11, 0.055)';
+    let palette: CanvasPalette = readCanvasPalette();
+
+    const drawGrid = () => {
+      const gridStroke = `rgba(${palette.foregroundRgb}, 0.055)`;
       const step = 28;
       ctx.strokeStyle = gridStroke;
       ctx.lineWidth = 1;
@@ -147,11 +148,9 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
       ctx.stroke();
     };
 
-    const drawWaves = (t: number, isDark: boolean) => {
-      const accentRgb = isDark ? '59, 130, 246' : '37, 99, 235';
-      const secondaryStroke = isDark
-        ? 'rgba(161, 161, 170, 0.22)'
-        : 'rgba(82, 82, 91, 0.2)';
+    const drawWaves = (t: number) => {
+      const accentRgb = palette.accentRgb;
+      const secondaryStroke = `rgba(${palette.mutedRgb}, 0.22)`;
 
       const cols = Math.max(18, Math.floor(width / 22));
       const rows = Math.max(10, Math.floor(height / 22));
@@ -237,12 +236,10 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
       }
     };
 
-    const drawDynamics = (t: number, dt: number, isDark: boolean) => {
-      const accent = isDark ? '#3b82f6' : '#2563eb';
-      const accentRgb = isDark ? '59, 130, 246' : '37, 99, 235';
-      const mutedStroke = isDark
-        ? 'rgba(161, 161, 170, 0.25)'
-        : 'rgba(82, 82, 91, 0.22)';
+    const drawDynamics = (t: number, dt: number) => {
+      const accent = palette.accent;
+      const accentRgb = palette.accentRgb;
+      const mutedStroke = `rgba(${palette.mutedRgb}, 0.24)`;
 
       const cx = width / 2;
       const cy = height / 2;
@@ -345,7 +342,7 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.strokeStyle = '#10b981';
+      ctx.strokeStyle = palette.success;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(mx, my);
@@ -356,20 +353,16 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
       ctx.beginPath();
       ctx.arc(mx, my, 6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = isDark ? '#09090b' : '#ffffff';
+      ctx.strokeStyle = palette.card;
       ctx.lineWidth = 2;
       ctx.stroke();
     };
 
-    const drawQuantum = (t: number, dt: number, isDark: boolean) => {
-      const accent = isDark ? '#3b82f6' : '#2563eb';
-      const accentRgb = isDark ? '59, 130, 246' : '37, 99, 235';
-      const barrierFill = isDark
-        ? 'rgba(255, 255, 255, 0.04)'
-        : 'rgba(9, 9, 11, 0.045)';
-      const barrierStroke = isDark
-        ? 'rgba(255, 255, 255, 0.12)'
-        : 'rgba(9, 9, 11, 0.12)';
+    const drawQuantum = (t: number, dt: number) => {
+      const accent = palette.accent;
+      const accentRgb = palette.accentRgb;
+      const barrierFill = `rgba(${palette.foregroundRgb}, 0.045)`;
+      const barrierStroke = `rgba(${palette.foregroundRgb}, 0.12)`;
 
       const q = quantumRef.current;
       if (!prefersReducedMotion) {
@@ -394,9 +387,7 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeRect(bx, by, bw, bh);
 
-        ctx.fillStyle = isDark
-          ? 'rgba(161,161,170,0.45)'
-          : 'rgba(82,82,91,0.4)';
+        ctx.fillStyle = `rgba(${palette.mutedRgb}, 0.42)`;
         ctx.beginPath();
         ctx.arc(bx + bw / 2, height - 20, 3, 0, Math.PI * 2);
         ctx.fill();
@@ -425,7 +416,7 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
       ctx.fillStyle = `rgba(${accentRgb}, 0.14)`;
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+      ctx.strokeStyle = `rgba(${palette.successRgb}, 0.55)`;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       for (let i = 0; i <= samples; i++) {
@@ -459,19 +450,16 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
       prevTime = now;
       const elapsed = prefersReducedMotion ? 1.2 : (now - startTime) / 1000;
       elapsedRef.current = elapsed;
-      const isDark =
-        resolvedTheme === 'dark' ||
-        document.documentElement.classList.contains('dark');
 
       ctx.clearRect(0, 0, width, height);
-      drawGrid(isDark);
+      drawGrid();
 
       if (mode === 'waves') {
-        drawWaves(elapsed, isDark);
+        drawWaves(elapsed);
       } else if (mode === 'dynamics') {
-        drawDynamics(elapsed, dt, isDark);
+        drawDynamics(elapsed, dt);
       } else {
-        drawQuantum(elapsed, dt, isDark);
+        drawQuantum(elapsed, dt);
       }
     };
 
@@ -516,14 +504,23 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
     const intersectionObserver =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
-            (entries) => {
-              inViewport = entries.some((entry) => entry.isIntersecting);
-              syncLoop();
-            },
-            { threshold: 0.05 },
-          )
+          (entries) => {
+            inViewport = entries.some((entry) => entry.isIntersecting);
+            syncLoop();
+          },
+          { threshold: 0.05 },
+        )
         : null;
     intersectionObserver?.observe(container);
+
+    const themeObserver = new MutationObserver(() => {
+      palette = readCanvasPalette();
+      renderFrame(performance.now());
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
 
     const onVisibility = () => syncLoop();
     document.addEventListener('visibilitychange', onVisibility);
@@ -532,6 +529,7 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
       if (rafId !== 0) cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       intersectionObserver?.disconnect();
+      themeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [mode, prefersReducedMotion, resolvedTheme]);
@@ -578,76 +576,85 @@ export function PhysicsCanvas({ labels }: { labels: PhysicsCanvasLabels }) {
   const activeMode = labels.modes[mode];
 
   return (
-    <div className="space-y-3">
-      {/* 3 Minimal Pill Tabs */}
-      <div
-        role="tablist"
-        aria-label={labels.canvasAria}
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        {MODE_ORDER.map((key) => {
-          const selected = key === mode;
-          return (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setMode(key)}
-              className={cn(
-                'cursor-pointer rounded-full border px-3 py-1 font-mono text-xs transition-all duration-150 ease-out focus-visible:border-blue-500/60 focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-[0.98]',
-                selected
-                  ? 'border-blue-500/35 bg-blue-500/10 font-medium text-blue-600 dark:text-blue-400'
-                  : 'border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground',
-              )}
-            >
-              {labels.modes[key].label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Interactive Canvas Frame */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)]">
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
+      {/* Integrated Bench Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/35 px-3 py-2">
         <div
-          ref={containerRef}
-          className="relative h-64 w-full bg-background/60 sm:h-72 dark:bg-background/40"
+          role="tablist"
+          aria-label={labels.canvasAria}
+          className="flex flex-wrap items-center gap-1"
         >
-          <canvas
-            ref={canvasRef}
-            aria-label={labels.canvasAria}
-            onPointerMove={updatePointer}
-            onPointerDown={handlePointerDown}
-            onPointerUp={() => {
-              pointerRef.current.down = false;
-            }}
-            onPointerCancel={() => {
-              pointerRef.current.down = false;
-              pointerRef.current.active = false;
-            }}
-            onPointerLeave={() => {
-              pointerRef.current.down = false;
-              pointerRef.current.active = false;
-            }}
-            className="block h-full w-full cursor-crosshair touch-pan-y"
-          />
+          {MODE_ORDER.map((key, idx) => {
+            const selected = key === mode;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setMode(key)}
+                className={cn(
+                  'inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0',
+                  selected
+                    ? 'border border-border bg-background font-medium text-foreground shadow-2xs'
+                    : 'border border-transparent text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <span
+                  className={cn(
+                    'font-sans text-[10px] font-semibold tabular-nums',
+                    selected ? 'text-tech-accent' : 'text-muted-foreground',
+                  )}
+                >
+                  0{idx + 1}
+                </span>
+                <span>{labels.modes[key].label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Bottom Caption Strip */}
-        <div className="border-t border-border bg-card/85 px-4 py-3 backdrop-blur-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-            <span className="font-medium text-foreground">
-              {activeMode.equation}
-            </span>
-            <span className="text-[11px] text-muted-foreground">
-              {labels.interactHint}
-            </span>
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+        <span className="font-sans text-[11px] text-muted-foreground">
+          {labels.interactHint}
+        </span>
+      </div>
+
+      {/* Interactive Canvas Viewport */}
+      <div
+        ref={containerRef}
+        className="relative h-64 w-full bg-background/70 sm:h-72 dark:bg-background/50"
+      >
+        <canvas
+          ref={canvasRef}
+          aria-label={labels.canvasAria}
+          onPointerMove={updatePointer}
+          onPointerDown={handlePointerDown}
+          onPointerUp={() => {
+            pointerRef.current.down = false;
+          }}
+          onPointerCancel={() => {
+            pointerRef.current.down = false;
+            pointerRef.current.active = false;
+          }}
+          onPointerLeave={() => {
+            pointerRef.current.down = false;
+            pointerRef.current.active = false;
+          }}
+          className="block h-full w-full cursor-crosshair touch-pan-y"
+        />
+      </div>
+
+      {/* Bottom Readout Strip */}
+      <div className="border-t border-border bg-muted/25 px-3.5 py-2.5">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <span className="font-sans text-xs font-medium text-foreground">
+            {activeMode.equation}
+          </span>
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
+            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.06em] text-tech-accent">
               {labels.appliedTechLabel}
             </span>
-            <span className="text-foreground/85">{activeMode.tech}</span>
+            <span className="text-muted-foreground">{activeMode.tech}</span>
           </div>
         </div>
       </div>

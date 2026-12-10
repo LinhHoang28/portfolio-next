@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { hasLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { pageMetadata } from '@/lib/seo';
-import { isContactDeliveryConfigured } from '@/lib/contact';
 import { profile } from '@/content/profile';
 import { site } from '@/content/site';
 import { has } from '@/content/types';
@@ -39,16 +38,12 @@ export default async function ContactPage({
   if (!hasLocale(lang) || !site.features.contact) notFound();
 
   const dict = await getDictionary(lang);
-  const fallbackMailto =
-    !isContactDeliveryConfigured() && has(profile.email)
-      ? profile.email
-      : null;
 
   return (
     <PageViewTransition>
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="space-y-2 border-b pb-6">
-          <p className="font-mono text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">
+        <div className="space-y-2 border-b border-border pb-6">
+          <p className="font-sans text-xs font-semibold tracking-[0.06em] uppercase text-tech-accent">
             {dict.contact.pageEyebrow}
           </p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -61,19 +56,23 @@ export default async function ContactPage({
 
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-[320px_1fr]">
           <aside className="space-y-4">
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               {dict.contact.directChannels}
             </h2>
 
-            <div className="space-y-3">
+            <div className="divide-y divide-border border-t border-b border-border">
               {has(profile.email) && (
-                <div className="space-y-2.5 rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)]">
-                  <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <Mail className="size-3.5 text-blue-600 dark:text-blue-400" />
+                <div className="space-y-1.5 py-4">
+                  <div className="flex items-center gap-2 font-sans text-xs font-medium text-muted-foreground">
+                    <Mail className="size-3.5 text-tech-accent" />
                     <span>{dict.ui.emailLabel}</span>
                   </div>
-                  <p className="font-mono text-sm break-all">{profile.email}</p>
-                  <CopyEmailButton email={profile.email} />
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-sans text-sm break-all text-foreground">
+                      {profile.email}
+                    </p>
+                    <CopyEmailButton email={profile.email} />
+                  </div>
                 </div>
               )}
 
@@ -82,20 +81,18 @@ export default async function ContactPage({
                   href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-200 ease-out hover:border-blue-500/35 hover:shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)] dark:hover:border-blue-500/35"
+                  className="group flex items-center justify-between gap-3 py-4 transition-colors hover:text-tech-accent"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-foreground transition-colors duration-200 group-hover:border-blue-500/35 group-hover:bg-blue-500/10 group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                      <GitHubIcon className="size-4" />
-                    </div>
+                    <GitHubIcon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-tech-accent" />
                     <div>
                       <p className="text-sm font-semibold">GitHub</p>
-                      <p className="font-mono text-xs text-muted-foreground">
+                      <p className="font-sans text-xs text-muted-foreground">
                         @{profile.brandName}
                       </p>
                     </div>
                   </div>
-                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                  <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-tech-accent" />
                 </a>
               )}
 
@@ -104,33 +101,28 @@ export default async function ContactPage({
                   href={profile.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-200 ease-out hover:border-blue-500/35 hover:shadow-sm dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)] dark:hover:border-blue-500/35"
+                  className="group flex items-center justify-between gap-3 py-4 transition-colors hover:text-tech-accent"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-foreground transition-colors duration-200 group-hover:border-blue-500/35 group-hover:bg-blue-500/10 group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                      <LinkedInIcon className="size-4" />
-                    </div>
+                    <LinkedInIcon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-tech-accent" />
                     <div>
                       <p className="text-sm font-semibold">LinkedIn</p>
-                      <p className="font-mono text-xs text-muted-foreground">
+                      <p className="font-sans text-xs text-muted-foreground">
                         hoang-linh-dang
                       </p>
                     </div>
                   </div>
-                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                  <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-tech-accent" />
                 </a>
               )}
             </div>
           </aside>
 
           <div className="space-y-4">
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               {dict.contact.sendMessageHeading}
             </h2>
-            <ContactForm
-              fallbackMailtoEmail={fallbackMailto}
-              className="mx-0 mt-0 max-w-none"
-            />
+            <ContactForm className="mx-0 mt-0 max-w-none" />
           </div>
         </div>
       </main>

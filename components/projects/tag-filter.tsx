@@ -49,7 +49,7 @@ export function TagFilter({
             asChild
             size="sm"
             variant={isActive ? 'default' : 'outline'}
-            className="cursor-pointer font-mono text-xs"
+            className="cursor-pointer font-sans text-xs"
           >
             <Link href={href} aria-current={isActive ? 'page' : undefined}>
               {opt.label}

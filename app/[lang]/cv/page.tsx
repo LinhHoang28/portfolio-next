@@ -16,6 +16,7 @@ import { has } from '@/content/types';
 import { GitHubIcon, LinkedInIcon } from '@/components/brand-icons';
 import { PageViewTransition } from '@/components/page-view-transition';
 import { PrintResumeButton } from '@/components/print-resume-button';
+import { getProjectStatusLabel } from '@/components/projects/project-status-badge';
 import { Button } from '@/components/ui/button';
 
 export async function generateMetadata({
@@ -33,7 +34,7 @@ export async function generateMetadata({
     lang,
     '/cv',
     dict.resume.metaTitle,
-    `${dict.resume.metaDescPrefix} ${cv.header.name} — ${cv.header.headline}.`,
+    `${dict.resume.metaDescPrefix} ${dict.site.name} — ${cv.header.headline}.`,
   );
 }
 
@@ -49,6 +50,7 @@ export default async function CvPage({
   const cv = buildCv(lang);
   const pdfFileName =
     lang === 'en' ? 'LinhHoang_CV_EN.pdf' : 'LinhHoang_CV_VI.pdf';
+  // TODO(Linh): đặt file PDF LinhHoang_CV_VI.pdf và LinhHoang_CV_EN.pdf vào public/cv/ để bật nút Tải PDF
   const hasStaticPdf = existsSync(
     join(process.cwd(), 'public', 'cv', pdfFileName),
   );
@@ -102,7 +104,7 @@ export default async function CvPage({
 
   const experienceSection = cv.experience && (
     <section className="space-y-3">
-      <h2 className="border-b pb-1 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground print:border-zinc-300 print:text-black">
+      <h2 className="border-b pb-1 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground print:border-zinc-300 print:text-black">
         {dict.resume.experienceHeading}
       </h2>
       <div className="space-y-3">
@@ -111,15 +113,15 @@ export default async function CvPage({
             key={`${exp.organization.en}-${exp.start}`}
             className="space-y-1 break-inside-avoid"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex items-baseline justify-between gap-4">
               <p className="text-sm font-semibold">
                 {pick(exp.role, lang)} — {pick(exp.organization, lang)}
               </p>
-              <span className="font-mono text-xs text-muted-foreground print:text-zinc-700">
+              <span className="shrink-0 font-sans text-xs tabular-nums text-muted-foreground print:text-zinc-700">
                 {formatPeriod(exp.start, exp.end, lang, dict.about.present)}
               </span>
             </div>
-            <ul className="list-disc space-y-0.5 pl-4 text-xs text-muted-foreground print:text-black">
+            <ul className="list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-muted-foreground print:text-black">
               {pick(exp.bullets, lang).map((b) => (
                 <li key={b}>{b}</li>
               ))}
@@ -132,39 +134,36 @@ export default async function CvPage({
 
   const projectsSection = cv.projects.length > 0 && (
     <section className="space-y-3">
-      <h2 className="border-b pb-1 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground print:border-zinc-300 print:text-black">
+      <h2 className="border-b pb-1 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground print:border-zinc-300 print:text-black">
         {dict.resume.projectsHeading}
       </h2>
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {cv.projects.map((project) => {
-          const statusLabel =
-            project.status === 'in-progress'
-              ? dict.projects.statusInProgress
-              : dict.projects.statusCompleted;
-          const meta = [
-            ...(has(project.role) ? [project.role] : []),
-            String(project.year),
-            statusLabel,
-          ].join(' · ');
+          const statusLabel = getProjectStatusLabel(project.status, dict.projects);
 
           return (
             <div key={project.slug} className="space-y-1 break-inside-avoid">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex items-baseline justify-between gap-4">
                 <Link
                   href={`/${lang}/projects/${project.slug}` as Route}
-                  className="text-sm font-semibold hover:underline print:no-underline"
+                  className="text-sm font-semibold decoration-border underline-offset-4 transition-colors hover:text-tech-accent hover:underline hover:decoration-tech-accent print:no-underline"
                 >
                   {project.title}
                 </Link>
-                <span className="font-mono text-xs text-muted-foreground print:text-zinc-700">
-                  {meta}
+                <span className="shrink-0 font-sans text-xs tabular-nums text-muted-foreground print:text-zinc-700">
+                  {project.year} · {statusLabel}
                 </span>
               </div>
+              {has(project.role) && (
+                <p className="font-sans text-xs font-medium text-muted-foreground print:text-zinc-700">
+                  {project.role}
+                </p>
+              )}
               <p className="text-xs leading-relaxed text-muted-foreground print:text-black">
                 {project.tagline}
               </p>
               {has(project.bullets) && (
-                <ul className="list-disc space-y-0.5 pl-4 text-xs text-muted-foreground print:text-black">
+                <ul className="list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-muted-foreground print:text-black">
                   {project.bullets.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -196,15 +195,15 @@ export default async function CvPage({
         </div>
 
         {/* CV 1 cột chuẩn ATS */}
-        <article className="cv space-y-5 rounded-2xl border bg-card p-6 text-card-foreground shadow-xs sm:p-10 print:max-w-none print:border-0 print:bg-white print:p-0 print:text-black print:shadow-none">
+        <article className="cv space-y-5 rounded-lg border border-border bg-card p-6 text-card-foreground sm:p-10 print:max-w-none print:border-0 print:bg-white print:p-0 print:text-black print:shadow-none">
           <div className="space-y-2 border-b pb-4 print:border-zinc-300">
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {cv.header.name}
+              {dict.site.name}
             </h1>
             <p className="text-sm text-muted-foreground print:text-black">
               {cv.header.headline}
             </p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground print:text-xs print:text-black">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-sans text-sm tabular-nums text-muted-foreground print:text-xs print:text-black">
               {contactItems.map((item) => (
                 <span
                   key={item.text}
@@ -220,7 +219,7 @@ export default async function CvPage({
                           ? 'noopener noreferrer'
                           : undefined
                       }
-                      className="underline underline-offset-4 print:no-underline"
+                      className="underline underline-offset-4 decoration-border transition-colors hover:text-tech-accent hover:decoration-tech-accent print:no-underline"
                     >
                       {item.text}
                     </a>
@@ -233,7 +232,7 @@ export default async function CvPage({
           </div>
 
           <section className="space-y-1.5">
-            <h2 className="border-b pb-1 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground print:border-zinc-300 print:text-black">
+            <h2 className="border-b pb-1 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground print:border-zinc-300 print:text-black">
               {dict.resume.summaryHeading}
             </h2>
             <p className="text-sm leading-relaxed">{cv.summary}</p>
@@ -241,7 +240,7 @@ export default async function CvPage({
 
           {cv.education.length > 0 && (
             <section className="space-y-2">
-              <h2 className="border-b pb-1 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground print:border-zinc-300 print:text-black">
+              <h2 className="border-b pb-1 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground print:border-zinc-300 print:text-black">
                 {dict.resume.educationHeading}
               </h2>
               {cv.education.map((edu) => (
@@ -249,10 +248,10 @@ export default async function CvPage({
                   key={edu.school.en}
                   className="space-y-1 text-sm break-inside-avoid"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex items-baseline justify-between gap-4">
                     <p className="font-semibold">{pick(edu.school, lang)}</p>
                     {has(edu.start) && (
-                      <span className="font-mono text-xs text-muted-foreground print:text-zinc-700">
+                      <span className="shrink-0 font-sans text-xs tabular-nums text-muted-foreground print:text-zinc-700">
                         {formatPeriod(
                           edu.start,
                           edu.end,
@@ -268,16 +267,8 @@ export default async function CvPage({
                     {pick(edu.location, lang)}
                   </p>
                   {has(edu.gpa) && (
-                    <p className="text-xs text-muted-foreground print:text-black">
+                    <p className="text-xs tabular-nums text-muted-foreground print:text-black">
                       {dict.about.gpaLabel} {edu.gpa.value}/{edu.gpa.scale}
-                    </p>
-                  )}
-                  {has(edu.thesis) && (
-                    <p className="text-xs text-muted-foreground print:text-black">
-                      <span className="font-medium text-foreground print:text-black">
-                        {dict.about.thesisLabel}{' '}
-                      </span>
-                      {pick(edu.thesis.title, lang)}
                     </p>
                   )}
                 </div>
@@ -296,7 +287,7 @@ export default async function CvPage({
           )}
 
           <section className="space-y-2">
-            <h2 className="border-b pb-1 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground print:border-zinc-300 print:text-black">
+            <h2 className="border-b pb-1 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground print:border-zinc-300 print:text-black">
               {dict.resume.skillsHeading}
             </h2>
             <div className="space-y-1.5 text-xs">
@@ -315,10 +306,10 @@ export default async function CvPage({
 
           {cv.awards && (
             <section className="space-y-2">
-              <h2 className="border-b pb-1 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground print:border-zinc-300 print:text-black">
+              <h2 className="border-b pb-1 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground print:border-zinc-300 print:text-black">
                 {dict.resume.awardsHeading}
               </h2>
-              <ul className="space-y-1 text-xs text-muted-foreground print:text-black">
+              <ul className="space-y-1 text-xs tabular-nums text-muted-foreground print:text-black">
                 {cv.awards.map((a) => (
                   <li key={a.title.en}>
                     <span className="font-medium text-foreground print:text-black">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Search } from 'lucide-react';
 import { useI18n } from '@/i18n/dictionary-provider';
@@ -16,14 +16,6 @@ const DynamicPaletteDialog = dynamic(
   { ssr: false },
 );
 
-const subscribeNoop = () => () => {};
-const getIsMacSnapshot = () =>
-  typeof navigator !== 'undefined' &&
-  /Mac|iPhone|iPad|iPod/i.test(
-    `${navigator.platform} ${navigator.userAgent}`,
-  );
-const getIsMacServer = () => false;
-
 export function CommandPalette({
   entries,
   contactEmail,
@@ -36,11 +28,6 @@ export function CommandPalette({
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
-  const isMac = useSyncExternalStore(
-    subscribeNoop,
-    getIsMacSnapshot,
-    getIsMacServer,
-  );
 
   const togglePalette = useCallback(() => {
     setHasLoaded(true);
@@ -49,26 +36,21 @@ export function CommandPalette({
 
   useHotkey('k', togglePalette);
 
-  const shortcutHint = isMac ? '⌘ K' : 'Ctrl K';
-
   return (
     <>
       <Button
         type="button"
         variant="outline"
         size="sm"
-        aria-label={`${t('palette', 'triggerAria')} (${shortcutHint})`}
+        aria-label={t('palette', 'triggerAria')}
         onClick={() => {
           setHasLoaded(true);
           setOpen(true);
         }}
-        className="hidden h-8 cursor-pointer items-center gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground md:inline-flex"
+        className="hidden h-8 cursor-pointer items-center justify-start gap-2 bg-muted/35 px-3 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground md:inline-flex md:w-28 lg:w-64"
       >
         <Search className="size-3.5" />
         <span>{t('palette', 'triggerLabel')}</span>
-        <kbd className="rounded border border-border bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground">
-          {shortcutHint}
-        </kbd>
       </Button>
 
       {hasLoaded && (

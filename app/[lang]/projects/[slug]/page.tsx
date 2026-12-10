@@ -6,16 +6,13 @@ import type { Route } from 'next';
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   FileText,
   FolderGit2,
-  Layers,
 } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { hasLocale, locales } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { pageMetadata } from '@/lib/seo';
-import { profile } from '@/content/profile';
 import { site } from '@/content/site';
 import { has } from '@/content/types';
 import {
@@ -24,7 +21,10 @@ import {
   getVisibleProjects,
 } from '@/content/projects';
 import { ProjectCover } from '@/components/projects/project-cover';
-import { ProjectStatusBadge } from '@/components/projects/project-status-badge';
+import {
+  ProjectStatusBadge,
+  getProjectStatusLabel,
+} from '@/components/projects/project-status-badge';
 import { Button } from '@/components/ui/button';
 import { PageViewTransition } from '@/components/page-view-transition';
 
@@ -97,10 +97,7 @@ async function ProjectDetailContent({
     notFound();
   }
 
-  const isInProgress = project.status === 'in-progress';
-  const statusLabel = isInProgress
-    ? dict.projects.statusInProgress
-    : dict.projects.statusCompleted;
+  const statusLabel = getProjectStatusLabel(project.status, dict.projects);
 
   const projectJsonLd = {
     '@context': 'https://schema.org',
@@ -112,7 +109,7 @@ async function ProjectDetailContent({
     dateModified: project.updatedAt,
     author: {
       '@type': 'Person',
-      name: profile.displayName,
+      name: dict.site.name,
       url: `${site.url}/${lang}`,
     },
     ...(project.stack.length > 0 ? { keywords: project.stack.join(', ') } : {}),
@@ -142,12 +139,12 @@ async function ProjectDetailContent({
         </Link>
       </Button>
 
-      <article className="space-y-8 border-t pt-8">
+      <article className="space-y-8 border-t border-border pt-8">
       {/* 1. Đầu trang */}
       <header className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums text-muted-foreground">
-          <span>{project.year}</span>
-          {has(project.role) && <span>· {project.role}</span>}
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <span className="font-sans tabular-nums">{project.year}</span>
+          {has(project.role) && <span className="font-sans">· {project.role}</span>}
           <ProjectStatusBadge status={project.status} label={statusLabel} />
         </div>
 
@@ -187,7 +184,7 @@ async function ProjectDetailContent({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <ArrowUpRight className="size-4" />
+                  <ArrowRight className="size-4" />
                   {dict.ui.liveDemo}
                 </a>
               </Button>
@@ -213,131 +210,116 @@ async function ProjectDetailContent({
         )}
       </header>
 
-      <div className="overflow-hidden rounded-xl border border-border">
-        <ProjectCover
-          cover={project.coverImage ?? project.cover}
-          slug={project.slug}
-          category={project.category}
-          priority
-          sizes="(max-width: 1024px) 100vw, 960px"
-        />
-      </div>
+      <ProjectCover
+        cover={project.coverImage ?? project.cover}
+        slug={project.slug}
+        category={project.category}
+        priority
+        sizes="(max-width: 1024px) 100vw, 960px"
+        className="rounded-lg"
+      />
 
-      {/* 2. Bài toán */}
-      {has(project.problem) && (
-        <section className="rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)]">
-          <h2 className="font-mono text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">
-            {dict.projects.problemLabel}
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-foreground/90">
-            {project.problem}
-          </p>
+      {/* Key Metrics Strip */}
+      {has(project.results) && (
+        <section aria-label={dict.projects.resultsHeading}>
+          <div className="grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {project.results.map((r) => (
+              <div key={r.label} className="py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0">
+                <p className="font-sans text-2xl font-bold tabular-nums tracking-tight">
+                  {r.value}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">{r.label}</p>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
-      {/* 3. Cách làm */}
-      {has(project.approach) && (
-        <section className="rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)]">
-          <div className="flex items-center gap-2">
-            <Layers className="size-4 text-blue-600 dark:text-blue-400" />
-            <h2 className="font-mono text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">
+      {/* Editorial Technical Write-up */}
+      <div className="divide-y divide-border">
+        {has(project.problem) && (
+          <section className="grid gap-3 py-7 md:grid-cols-[200px_1fr] md:gap-8">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] tabular-nums text-tech-accent">
+              {dict.projects.problemLabel}
+            </h2>
+            <p className="max-w-prose text-sm leading-relaxed text-foreground/90">
+              {project.problem}
+            </p>
+          </section>
+        )}
+
+        {has(project.approach) && (
+          <section className="grid gap-3 py-7 md:grid-cols-[200px_1fr] md:gap-8">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] tabular-nums text-tech-accent">
               {dict.projects.approachLabel}
             </h2>
-          </div>
-          <ul className="mt-3 space-y-2 text-sm text-foreground/90">
-            {project.approach.map((step) => (
-              <li key={step} className="flex items-start gap-2">
-                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/60" />
-                <span>{step}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+            <ul className="max-w-prose space-y-2.5 text-sm leading-relaxed text-foreground/90">
+              {project.approach.map((step) => (
+                <li key={step} className="flex items-start gap-2.5">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-tech-accent/70" />
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      {/* 4. Kết quả */}
-      {(has(project.results) || has(project.bullets)) && (
-        <section className="space-y-5 rounded-xl border bg-card p-6">
-          {has(project.results) && (
-            <div>
-              <h2 className="text-base font-semibold">
-                {dict.projects.resultsHeading}
-              </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                {project.results.map((r) => (
-                  <div
-                    key={r.label}
-                    className="rounded-lg border bg-muted/40 p-4"
-                  >
-                    <p className="font-mono text-xl font-bold">{r.value}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {r.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
+        {has(project.bullets) && (
+          <section className="grid gap-3 py-7 md:grid-cols-[200px_1fr] md:gap-8">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              {dict.projects.highlightsHeading}
+            </h2>
+            <ul className="max-w-prose space-y-2 text-sm leading-relaxed text-muted-foreground">
+              {project.bullets.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/50" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {has(project.stack) && (
+          <section className="grid gap-3 py-7 md:grid-cols-[200px_1fr] md:gap-8">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              {dict.projects.techStackHeading}
+            </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {project.stack.map((item) => (
+                <span
+                  key={item}
+                  className="rounded-sm bg-muted/75 px-2.5 py-1 font-sans text-xs font-medium text-foreground/85"
+                >
+                  {item}
+                </span>
+              ))}
             </div>
-          )}
+          </section>
+        )}
 
-          {has(project.bullets) && (
-            <div>
-              <h2 className="text-base font-semibold">
-                {dict.projects.highlightsHeading}
-              </h2>
-              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                {project.bullets.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/60" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 5. Công nghệ */}
-      {has(project.stack) && (
-        <section className="rounded-xl border bg-card p-6">
-          <h2 className="text-base font-semibold">
-            {dict.projects.techStackHeading}
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {project.stack.map((item) => (
-              <span
-                key={item}
-                className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-muted-foreground"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 6. Bài học */}
-      {has(project.lessons) && (
-        <section className="rounded-xl border bg-card p-6">
-          <h2 className="text-base font-semibold">
-            {dict.projects.lessonsHeading}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {project.lessons}
-          </p>
-        </section>
-      )}
+        {has(project.lessons) && (
+          <section className="grid gap-3 py-7 md:grid-cols-[200px_1fr] md:gap-8">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              {dict.projects.lessonsHeading}
+            </h2>
+            <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+              {project.lessons}
+            </p>
+          </section>
+        )}
+      </div>
 
       {has(project.gallery) && (
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">
+        <section className="space-y-4 border-t border-border pt-7">
+          <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
             {dict.projects.galleryHeading}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {project.gallery.map((img) => (
               <div
                 key={img.src}
-                className="relative aspect-video overflow-hidden rounded-xl border bg-muted"
+                className="relative aspect-video overflow-hidden rounded-md border border-border bg-muted"
               >
                 <Image
                   src={img.src}
@@ -357,15 +339,15 @@ async function ProjectDetailContent({
       {(adjacent.prev || adjacent.next) && (
         <nav
           aria-label="Project navigation"
-          className="grid gap-3 border-t pt-6 sm:grid-cols-2"
+          className="grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
         >
           {adjacent.prev ? (
             <Link
               href={`/${lang}/projects/${adjacent.prev.slug}` as Route}
               transitionTypes={['nav-back']}
-              className="group rounded-xl border bg-card p-4 transition-colors hover:border-foreground/30"
+              className="group rounded-md border border-border bg-card p-4 transition-colors hover:border-tech-accent/55"
             >
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-sans text-xs text-muted-foreground">
                 <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
                 {dict.projects.prevProject}
               </span>
@@ -381,9 +363,9 @@ async function ProjectDetailContent({
             <Link
               href={`/${lang}/projects/${adjacent.next.slug}` as Route}
               transitionTypes={['nav-forward']}
-              className="group rounded-xl border bg-card p-4 text-right transition-colors hover:border-foreground/30"
+              className="group rounded-md border border-border bg-card p-4 text-right transition-colors hover:border-tech-accent/55"
             >
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-sans text-xs text-muted-foreground">
                 {dict.projects.nextProject}
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/theme-provider';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n/dictionary-provider';
 
@@ -33,7 +33,7 @@ export function ThemeToggle() {
       size="icon"
       aria-label={label}
       title={label}
-      className="cursor-pointer"
+      className="size-11 cursor-pointer sm:size-8"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
     >
       {!mounted ? (

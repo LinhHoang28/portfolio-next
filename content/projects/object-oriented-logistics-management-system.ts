@@ -31,8 +31,11 @@ export const oopLogisticsSystem: Project = {
       'Separated data models and processing workflows for maintainability.',
     ],
   },
+  // TODO(Linh): điền một câu kết quả cụ thể (VI+EN) cho result (số module/lớp hoặc kịch bản kiểm thử chính).
+  result: null,
   results: null,
   lessons: null,
+  // TODO(Linh): thay ảnh cover cho object-oriented-logistics-management-system (public/projects/object-oriented-logistics-management-system/cover.webp)
   cover: {
     src: '/images/projects/object-oriented-logistics-management-system.avif',
     alt: {

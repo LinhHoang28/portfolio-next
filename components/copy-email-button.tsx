@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n/dictionary-provider';
+import { cn } from '@/lib/utils';
 
 export function CopyEmailButton({ email }: { email: string }) {
   const { t } = useI18n();
@@ -19,17 +20,23 @@ export function CopyEmailButton({ email }: { email: string }) {
     }
   }
 
+  const label = copied ? t('ui', 'copied') : t('ui', 'copyEmail');
+
   return (
-    <div className="inline-flex items-center gap-2">
+    <div className="inline-flex shrink-0 items-center">
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant="ghost"
+        size="icon"
         onClick={handleCopy}
-        className="cursor-pointer"
+        aria-label={label}
+        title={label}
+        className={cn(
+          'size-10 cursor-pointer text-muted-foreground hover:text-foreground sm:size-8',
+          copied && 'text-emerald-700 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-400',
+        )}
       >
-        {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-        <span>{copied ? t('ui', 'copied') : t('ui', 'copyEmail')}</span>
+        {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
       </Button>
       <span className="sr-only" aria-live="polite">
         {copied ? t('ui', 'copied') : ''}

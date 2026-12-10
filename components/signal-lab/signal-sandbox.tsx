@@ -13,9 +13,10 @@ import {
   CheckCircle2,
   RotateCcw,
 } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/theme-provider';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n/dictionary-provider';
+import { readCanvasPalette } from '@/lib/css-tokens';
 
 type SandboxState = {
   freq: number;
@@ -127,6 +128,8 @@ export function SignalSandbox() {
     let rafId = 0;
     let inViewport = true;
 
+    let palette = readCanvasPalette();
+
     const drawCurrentFrame = () => {
       const dpr = window.devicePixelRatio || 1;
       const width = canvas.clientWidth;
@@ -142,15 +145,10 @@ export function SignalSandbox() {
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, width, height);
 
-      const isDark = resolvedTheme === 'dark';
-      const gridColor = isDark
-        ? 'rgba(255,255,255,0.08)'
-        : 'rgba(15,23,42,0.08)';
-      const rawColor = isDark
-        ? 'rgba(148,163,184,0.55)'
-        : 'rgba(71,85,105,0.5)';
-      const filteredColor = isDark ? '#3b82f6' : '#2563eb';
-      const sampleColor = hasAliasingRisk ? '#ef4444' : '#10b981';
+      const gridColor = `rgba(${palette.foregroundRgb}, 0.08)`;
+      const rawColor = `rgba(${palette.mutedRgb}, 0.55)`;
+      const filteredColor = palette.accent;
+      const sampleColor = hasAliasingRisk ? palette.destructive : palette.success;
 
       const midY = height / 2;
       const amp = height * 0.3;
@@ -260,6 +258,15 @@ export function SignalSandbox() {
 
     observer?.observe(canvas);
 
+    const themeObserver = new MutationObserver(() => {
+      palette = readCanvasPalette();
+      drawCurrentFrame();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
     const onVisibilityChange = () => {
       syncLoop();
     };
@@ -270,15 +277,16 @@ export function SignalSandbox() {
         cancelAnimationFrame(rafId);
       }
       observer?.disconnect();
+      themeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [freq, noise, sampleRate, alpha, enableFilter, animateWave, resolvedTheme, hasAliasingRisk]);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)] sm:p-6">
+    <div className="rounded-lg border border-border bg-card p-5 text-card-foreground sm:p-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
+          <div className="flex items-center gap-2 font-sans text-xs font-semibold tracking-[0.06em] uppercase text-tech-accent">
             <Activity className="size-3.5" />
             <span>{t('lab', 'eyebrow')}</span>
           </div>
@@ -289,14 +297,14 @@ export function SignalSandbox() {
           <span
             className={
               hasAliasingRisk
-                ? 'inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-amber-700 dark:text-amber-400'
-                : 'inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-emerald-700 dark:text-emerald-400'
+                ? 'inline-flex items-center gap-1.5 font-sans text-xs font-medium tabular-nums text-amber-700 dark:text-amber-400'
+                : 'inline-flex items-center gap-1.5 font-sans text-xs font-medium tabular-nums text-emerald-700 dark:text-emerald-400'
             }
           >
             {hasAliasingRisk ? (
-              <AlertTriangle className="size-3 shrink-0" />
+              <AlertTriangle className="size-3.5 shrink-0" />
             ) : (
-              <CheckCircle2 className="size-3 shrink-0" />
+              <CheckCircle2 className="size-3.5 shrink-0" />
             )}
             <span>
               {hasAliasingRisk
@@ -308,7 +316,7 @@ export function SignalSandbox() {
             type="button"
             variant="ghost"
             size="sm"
-            className="cursor-pointer font-mono text-xs"
+            className="cursor-pointer font-sans text-xs"
             onClick={() => dispatch({ type: 'reset' })}
           >
             <RotateCcw className="size-3.5" />
@@ -317,7 +325,7 @@ export function SignalSandbox() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-background p-2 dark:bg-background/70">
+      <div className="mt-4 overflow-hidden rounded-md border border-border bg-background p-2 dark:bg-background/70">
         <canvas
           ref={canvasRef}
           aria-label={t('lab', 'canvasAria')}
@@ -325,14 +333,14 @@ export function SignalSandbox() {
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-4 font-mono text-[11px] tabular-nums text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center gap-4 font-sans text-xs tabular-nums text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-0.5 w-3 bg-slate-500" />{' '}
           {t('lab', 'legendRaw')}
         </span>
         {enableFilter && (
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-3 bg-blue-600 dark:bg-blue-500" />{' '}
+            <span className="inline-block h-0.5 w-3 bg-tech-accent" />{' '}
             {t('lab', 'legendFiltered')}
           </span>
         )}
@@ -348,9 +356,9 @@ export function SignalSandbox() {
 
       <div className="mt-5 grid gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-5">
         <label className="space-y-1.5 text-xs">
-          <div className="flex justify-between font-mono tabular-nums">
-            <span>{t('lab', 'freqLabel')}</span>
-            <span>{numFmt.format(freq)} Hz</span>
+          <div className="flex justify-between">
+            <span className="font-sans">{t('lab', 'freqLabel')}</span>
+            <span className="font-sans font-medium tabular-nums">{numFmt.format(freq)} Hz</span>
           </div>
           <input
             type="range"
@@ -362,14 +370,14 @@ export function SignalSandbox() {
             onChange={(e) =>
               dispatch({ type: 'set_freq', value: Number(e.target.value) })
             }
-            className="min-h-6 w-full cursor-pointer rounded-sm accent-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:accent-blue-500"
+            className="min-h-10 w-full cursor-pointer rounded-sm accent-tech-accent focus-visible:ring-2 focus-visible:ring-ring sm:min-h-6"
           />
         </label>
 
         <label className="space-y-1.5 text-xs">
-          <div className="flex justify-between font-mono tabular-nums">
-            <span>{t('lab', 'noiseLabel')}</span>
-            <span>{intFmt.format(Math.round(noise * 100))}%</span>
+          <div className="flex justify-between">
+            <span className="font-sans">{t('lab', 'noiseLabel')}</span>
+            <span className="font-sans font-medium tabular-nums">{intFmt.format(Math.round(noise * 100))}%</span>
           </div>
           <input
             type="range"
@@ -381,14 +389,14 @@ export function SignalSandbox() {
             onChange={(e) =>
               dispatch({ type: 'set_noise', value: Number(e.target.value) })
             }
-            className="min-h-6 w-full cursor-pointer rounded-sm accent-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:accent-blue-500"
+            className="min-h-10 w-full cursor-pointer rounded-sm accent-tech-accent focus-visible:ring-2 focus-visible:ring-ring sm:min-h-6"
           />
         </label>
 
         <label className="space-y-1.5 text-xs">
-          <div className="flex justify-between font-mono tabular-nums">
-            <span>{t('lab', 'sampleRateLabel')}</span>
-            <span>{intFmt.format(sampleRate)} Hz</span>
+          <div className="flex justify-between">
+            <span className="font-sans">{t('lab', 'sampleRateLabel')}</span>
+            <span className="font-sans font-medium tabular-nums">{intFmt.format(sampleRate)} Hz</span>
           </div>
           <input
             type="range"
@@ -403,14 +411,14 @@ export function SignalSandbox() {
                 value: Number(e.target.value),
               })
             }
-            className="min-h-6 w-full cursor-pointer rounded-sm accent-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:accent-blue-500"
+            className="min-h-10 w-full cursor-pointer rounded-sm accent-tech-accent focus-visible:ring-2 focus-visible:ring-ring sm:min-h-6"
           />
         </label>
 
         <label className="space-y-1.5 text-xs">
-          <div className="flex justify-between font-mono tabular-nums">
-            <span>{t('lab', 'alphaLabel')}</span>
-            <span>{alphaFmt.format(alpha)}</span>
+          <div className="flex justify-between">
+            <span className="font-sans">{t('lab', 'alphaLabel')}</span>
+            <span className="font-sans font-medium tabular-nums">{alphaFmt.format(alpha)}</span>
           </div>
           <input
             type="range"
@@ -423,7 +431,7 @@ export function SignalSandbox() {
             onChange={(e) =>
               dispatch({ type: 'set_alpha', value: Number(e.target.value) })
             }
-            className="min-h-6 w-full cursor-pointer rounded-sm accent-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500/50 disabled:cursor-not-allowed disabled:opacity-50 dark:accent-blue-500"
+            className="min-h-10 w-full cursor-pointer rounded-sm accent-tech-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-6"
           />
         </label>
 

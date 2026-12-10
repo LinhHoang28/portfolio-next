@@ -38,11 +38,11 @@ function ProjectsContentSkeleton({ label }: { label: string }) {
           />
         ))}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2">
         {Array.from({ length: 2 }).map((_, idx) => (
           <div
             key={idx}
-            className="h-72 animate-pulse rounded-xl border bg-card/60 p-4"
+            className="h-72 animate-pulse rounded-md border border-border bg-card/60 p-4"
           />
         ))}
       </div>
@@ -81,8 +81,8 @@ export default async function ProjectsPage({
   return (
     <PageViewTransition>
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
-        <div className="space-y-2 border-b pb-6">
-          <p className="font-mono text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">
+        <div className="space-y-2 border-b border-border pb-6">
+          <p className="font-sans text-xs font-semibold tracking-[0.06em] uppercase text-tech-accent">
             {dict.projects.eyebrow}
           </p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">

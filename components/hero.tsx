@@ -37,41 +37,28 @@ export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
     <section
       id="hero"
-      className="relative overflow-x-clip border-b pt-8 pb-12 sm:pt-12 sm:pb-16"
+      className="border-b border-border pt-10 pb-14 sm:pt-14 sm:pb-18"
     >
-      <div
-        aria-hidden
-        className="bg-engineering-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.045),transparent_68%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.075),transparent_68%)]"
-      />
-
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-        {/* Left Column: Engineering Physics Manifesto & CTAs */}
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:items-center">
+        {/* Left Column: Physics-to-Technology Manifesto & CTAs */}
         <div className="text-left lg:col-span-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1 font-mono text-xs font-medium text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur-xs">
-            <span className="relative flex size-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-            </span>
-            <span>{dict.hero.eyebrow}</span>
-          </div>
+          <p className="font-sans text-xs font-semibold tracking-[0.06em] text-tech-accent">
+            {dict.hero.eyebrow}
+          </p>
 
-          <h1 className="mt-5 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.5rem] lg:leading-[1.14]">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:leading-[1.12]">
             {dict.hero.headlineBefore}{' '}
-            <span className="text-blue-600 dark:text-blue-400">
+            <span className="text-tech-accent">
               {dict.hero.headlineAccent}
             </span>
             {dict.hero.headlineAfter}
           </h1>
 
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground text-pretty">
+          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground text-pretty sm:text-base">
             {dict.hero.subtitle}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild size="lg" className="cursor-pointer">
               <a href="#featured">
                 {dict.hero.ctaProjects}
@@ -80,20 +67,29 @@ export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             </Button>
 
             {site.features.lab && (
-              <Button asChild variant="outline" size="lg" className="cursor-pointer">
-                <Link
-                  href={`/${lang}/lab` as Route}
-                  transitionTypes={['nav-forward']}
-                >
-                  {dict.hero.ctaLab}
-                  <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover/button:translate-x-0.5" />
-                </Link>
-              </Button>
+              <Link
+                href={`/${lang}/lab` as Route}
+                transitionTypes={['nav-forward']}
+                className="group inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-tech-accent hover:decoration-tech-accent"
+              >
+                <span>{dict.hero.ctaLab}</span>
+                <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+              </Link>
             )}
           </div>
+
+          {site.availability.open && (
+            <div className="mt-8 flex items-center gap-2 border-t border-border/80 pt-4 font-sans text-xs text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+              />
+              <span>{dict.footer.availability}</span>
+            </div>
+          )}
         </div>
 
-        {/* Right Column: Interactive Physics-to-Technology Canvas */}
+        {/* Right Column: Bench Physics Viewport */}
         <div className="lg:col-span-7">
           <PhysicsCanvas labels={canvasLabels} />
         </div>

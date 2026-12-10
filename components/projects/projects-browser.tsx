@@ -73,7 +73,7 @@ export function ProjectsBrowser({ lang, dict, projects, options }: Props) {
                 variant={active ? 'default' : 'outline'}
                 aria-pressed={active}
                 onClick={() => selectCategory(opt.value)}
-                className="cursor-pointer font-mono text-xs"
+                className="cursor-pointer font-sans text-xs"
               >
                 {opt.label}
               </Button>

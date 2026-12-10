@@ -22,7 +22,7 @@ export default function ErrorPage({
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col items-center justify-center px-4 py-24 text-center sm:px-6">
-      <p className="font-mono text-xs uppercase tracking-wider text-destructive">
+      <p className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-destructive">
         {t('error', 'eyebrow')}
       </p>
       <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">

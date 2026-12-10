@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Locale } from '@/i18n/config';
 import { pick } from '@/i18n/localized';
 import {
@@ -59,18 +61,34 @@ export function localizeProject(
   lang: Locale,
 ): LocalizedProject {
   const rawCover = project.coverImage ?? project.cover;
-  const resolvedCover =
-    typeof rawCover === 'string'
+  const customCoverPublicPath = `/projects/${project.slug}/cover.webp`;
+  const hasCustomCover = existsSync(
+    join(process.cwd(), 'public', 'projects', project.slug, 'cover.webp'),
+  );
+  const resolvedAlt = project.coverAlt
+    ? pick(project.coverAlt, lang)
+    : rawCover && typeof rawCover !== 'string'
+      ? pick(rawCover.alt, lang)
+      : pick(project.title, lang);
+
+  const resolvedCover = hasCustomCover
+    ? {
+        src: customCoverPublicPath,
+        alt: resolvedAlt,
+        width: 1200,
+        height: 750,
+      }
+    : typeof rawCover === 'string'
       ? {
           src: rawCover,
-          alt: pick(project.title, lang),
+          alt: resolvedAlt,
           width: 1280,
           height: 720,
         }
       : rawCover
         ? {
             src: rawCover.src,
-            alt: pick(rawCover.alt, lang),
+            alt: resolvedAlt,
             width: rawCover.width,
             height: rawCover.height,
           }
@@ -89,6 +107,7 @@ export function localizeProject(
     problem: project.problem ? pick(project.problem, lang) : null,
     approach: project.approach ? pick(project.approach, lang) : null,
     bullets: pick(project.bullets, lang),
+    result: project.result ? pick(project.result, lang) : null,
     results: project.results
       ? project.results.map((r) => ({
           label: pick(r.label, lang),
@@ -96,6 +115,7 @@ export function localizeProject(
         }))
       : null,
     lessons: project.lessons ? pick(project.lessons, lang) : null,
+    coverAlt: resolvedAlt,
     coverImage: resolvedCover,
     cover: resolvedCover,
     gallery: project.gallery

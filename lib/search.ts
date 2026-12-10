@@ -117,7 +117,7 @@ export async function buildSearchIndex(
       id: 'open-linkedin',
       group: utilGroup,
       label: dict.palette.openLinkedin,
-      subtitle: profile.displayName,
+      subtitle: dict.site.name,
       keywords: 'linkedin profile social',
       icon: 'user',
       href: profile.linkedin,

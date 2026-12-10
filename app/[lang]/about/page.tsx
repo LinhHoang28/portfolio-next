@@ -5,12 +5,8 @@ import type { Route } from 'next';
 import { notFound } from 'next/navigation';
 import {
   ArrowRight,
-  ArrowUpRight,
-  Award as AwardIcon,
-  Briefcase,
   Cpu,
   Globe,
-  GraduationCap,
   Waves,
 } from 'lucide-react';
 import portraitImg from '@/public/me.png';
@@ -20,7 +16,6 @@ import { pick } from '@/i18n/localized';
 import { formatPeriod } from '@/lib/date';
 import { pageMetadata } from '@/lib/seo';
 import { profile } from '@/content/profile';
-import { education } from '@/content/education';
 import { skills } from '@/content/skills';
 import { experiences } from '@/content/experience';
 import { awards } from '@/content/awards';
@@ -28,7 +23,6 @@ import { site } from '@/content/site';
 import { has } from '@/content/types';
 import { Button } from '@/components/ui/button';
 import { PageViewTransition } from '@/components/page-view-transition';
-import { SignalLabBanner } from '@/components/signal-lab/signal-lab-banner';
 import { Timeline } from '@/components/timeline';
 
 export async function generateMetadata({
@@ -44,7 +38,7 @@ export async function generateMetadata({
     lang,
     '/about',
     dict.about.title,
-    `${profile.displayName} — ${pick(profile.headline, lang)}`,
+    `${dict.site.name} — ${pick(profile.headline, lang)}`,
   );
 }
 
@@ -67,23 +61,23 @@ export default async function AboutPage({
   return (
     <PageViewTransition>
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid items-start gap-10 md:grid-cols-[208px_1fr]">
+        <div className="grid items-start gap-10 md:grid-cols-[200px_1fr]">
           {has(profile.photo) && (
             <div className="mx-auto md:mx-0">
-              <div className="size-44 overflow-hidden rounded-2xl border bg-muted shadow-sm sm:size-52">
+              <div className="size-44 overflow-hidden rounded-lg border border-border bg-muted sm:size-48">
                 <Image
                   src={portraitImg}
-                  alt={pick(profile.photo.alt, lang)}
+                  alt={`${dict.about.portraitAlt} ${dict.site.name}`}
                   width={480}
                   height={480}
                   priority
                   quality={90}
                   placeholder="blur"
-                  sizes="(max-width: 768px) 220px, 260px"
+                  sizes="(max-width: 768px) 220px, 240px"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <p className="mt-3 text-center font-mono text-xs text-muted-foreground md:text-left">
+              <p className="mt-2.5 text-center font-sans text-xs text-muted-foreground md:text-left">
                 {pick(profile.location, lang)}
               </p>
             </div>
@@ -91,43 +85,29 @@ export default async function AboutPage({
 
           <div className="space-y-6">
             <div>
-              <p className="font-mono text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              <p className="font-sans text-xs font-semibold tracking-[0.06em] uppercase text-tech-accent">
                 {dict.about.eyebrow}
               </p>
-              <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
-                {profile.displayName}
+              <h1 className="mt-1.5 text-3xl font-bold tracking-tight sm:text-4xl">
+                {dict.site.name}
               </h1>
-              <ul
-                aria-label={pick(profile.headline, lang)}
-                className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[13px]"
-              >
-                {pick(profile.headline, lang)
-                  .split(' · ')
-                  .map((item) => item.trim())
-                  .filter(Boolean)
-                  .map((item) => (
-                    <li
-                      key={item}
-                      className="rounded-md border border-border/70 bg-muted/50 px-2.5 py-0.5 text-foreground/85"
-                    >
-                      {item}
-                    </li>
-                  ))}
-              </ul>
+              <p className="mt-2.5 font-sans text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                {pick(profile.headline, lang)}
+              </p>
             </div>
 
-            <div className="space-y-3 text-base leading-relaxed text-muted-foreground">
+            <div className="max-w-prose space-y-3.5 text-base leading-relaxed text-muted-foreground">
               {pick(profile.about, lang).map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
               {has(profile.tagline) && (
-                <blockquote className="border-l-2 pl-4 font-mono text-xs italic text-foreground/80">
+                <blockquote className="border-l-2 border-tech-accent/70 pl-4 text-sm italic text-foreground/85">
                   {profile.tagline}
                 </blockquote>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
               <Button asChild className="cursor-pointer">
                 <Link
                   href={`/${lang}/projects` as Route}
@@ -137,148 +117,61 @@ export default async function AboutPage({
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="cursor-pointer">
-                <Link
-                  href={`/${lang}/cv` as Route}
-                  transitionTypes={['nav-forward']}
-                >
-                  {dict.ui.viewCv}
-                </Link>
-              </Button>
+              <Link
+                href={`/${lang}/cv` as Route}
+                transitionTypes={['nav-forward']}
+                className="inline-flex min-h-8 items-center text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-tech-accent hover:decoration-tech-accent"
+              >
+                {dict.ui.viewCv}
+              </Link>
               {site.features.contact && (
-                <Button
-                  asChild
-                  variant="ghost"
-                  className="group cursor-pointer border border-transparent hover:border-border/60 hover:bg-accent hover:text-accent-foreground"
+                <Link
+                  href={`/${lang}/contact` as Route}
+                  transitionTypes={['nav-forward']}
+                  className="group inline-flex min-h-8 items-center gap-1 text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-tech-accent"
                 >
-                  <Link
-                    href={`/${lang}/contact` as Route}
-                    transitionTypes={['nav-forward']}
-                  >
-                    {dict.ui.contact}
-                    <ArrowRight className="size-4 opacity-70 transition-transform group-hover:translate-x-0.5" />
-                  </Link>
-                </Button>
+                  <span>{dict.ui.contact}</span>
+                  <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+                </Link>
               )}
             </div>
           </div>
         </div>
 
-        {education.length > 0 && (
-          <section className="mt-14 border-t pt-10">
-            <div className="flex items-center gap-2">
-              <GraduationCap className="size-5 text-muted-foreground" />
-              <h2 className="text-xl font-semibold tracking-tight">
-                {dict.about.educationHeading}
-              </h2>
-            </div>
-            <div className="mt-6 grid gap-4">
-              {education.map((edu) => (
-                <div
-                  key={edu.school.en}
-                  className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)] sm:flex-row sm:items-start"
-                >
-                  <div className="space-y-1.5">
-                    <h3 className="text-base font-semibold tracking-tight">
-                      {pick(edu.school, lang)}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {pick(edu.degree, lang)} · {pick(edu.field, lang)} ·{' '}
-                      {pick(edu.location, lang)}
-                    </p>
-                    {has(edu.start) && (
-                      <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                        {formatPeriod(
-                          edu.start,
-                          edu.end,
-                          lang,
-                          dict.about.present,
-                          edu.expected ? dict.about.expected : undefined,
-                        )}
-                      </p>
-                    )}
-                    {has(edu.gpa) && (
-                      <p className="font-mono text-xs text-muted-foreground">
-                        {dict.about.gpaLabel} {edu.gpa.value}/{edu.gpa.scale}
-                      </p>
-                    )}
-                    {has(edu.thesis) && (
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        <span className="font-medium text-foreground">
-                          {dict.about.thesisLabel}{' '}
-                        </span>
-                        {pick(edu.thesis.title, lang)}
-                        {has(edu.thesis.advisor) && (
-                          <span>
-                            {' '}
-                            ({dict.about.advisorLabel} {edu.thesis.advisor})
-                          </span>
-                        )}
-                      </p>
-                    )}
-                    {has(edu.courses) && (
-                      <p className="text-xs text-muted-foreground">
-                        <span className="font-medium text-foreground">
-                          {dict.about.coursesLabel}{' '}
-                        </span>
-                        {pick(edu.courses, lang).join(', ')}
-                      </p>
-                    )}
-                  </div>
-                  {has(edu.url) && (
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                      className="w-fit shrink-0 cursor-pointer"
-                    >
-                      <a
-                        href={edu.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {dict.ui.facultyWebsite}
-                        <ArrowUpRight className="size-3.5" />
-                      </a>
-                    </Button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
         {experiences.length > 0 && (
-          <section className="mt-14 border-t pt-10">
-            <div className="flex items-center gap-2">
-              <Briefcase className="size-5 text-muted-foreground" />
-              <h2 className="text-xl font-semibold tracking-tight">
-                {dict.about.experienceHeading}
-              </h2>
-            </div>
-            <div className="mt-6 grid gap-4">
+          <section className="mt-14 border-t border-border pt-10">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {dict.about.experienceHeading}
+            </h2>
+            <div className="mt-6 divide-y divide-border border-t border-b border-border">
               {experiences.map((exp) => (
                 <div
                   key={`${exp.organization.en}-${exp.start}`}
-                  className="rounded-xl border bg-card p-5 text-card-foreground"
+                  className="grid gap-2 py-5 md:grid-cols-[200px_1fr] md:gap-8"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-base font-semibold">
+                  <div className="space-y-1">
+                    <p className="font-sans text-xs tabular-nums text-muted-foreground">
+                      {formatPeriod(exp.start, exp.end, lang, dict.about.present)}
+                    </p>
+                    {has(exp.location) && (
+                      <p className="font-sans text-[11px] text-muted-foreground">
+                        {pick(exp.location, lang)}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold tracking-tight">
                       {pick(exp.role, lang)}
                     </h3>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {formatPeriod(exp.start, exp.end, lang, dict.about.present)}
-                    </span>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {pick(exp.organization, lang)}
+                    </p>
+                    <ul className="mt-3 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-muted-foreground">
+                      {pick(exp.bullets, lang).map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {pick(exp.organization, lang)}
-                    {has(exp.location) && ` · ${pick(exp.location, lang)}`}
-                  </p>
-                  <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
-                    {pick(exp.bullets, lang).map((b) => (
-                      <li key={b}>{b}</li>
-                    ))}
-                  </ul>
                 </div>
               ))}
             </div>
@@ -286,24 +179,21 @@ export default async function AboutPage({
         )}
 
         {awards.length > 0 && (
-          <section className="mt-14 border-t pt-10">
-            <div className="flex items-center gap-2">
-              <AwardIcon className="size-5 text-muted-foreground" />
-              <h2 className="text-xl font-semibold tracking-tight">
-                {dict.about.awardsHeading}
-              </h2>
-            </div>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <section className="mt-14 border-t border-border pt-10">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {dict.about.awardsHeading}
+            </h2>
+            <div className="mt-6 grid gap-x-8 border-t border-border sm:grid-cols-2">
               {awards.map((award) => (
                 <div
                   key={award.title.en}
-                  className="rounded-xl border bg-card p-5 text-card-foreground"
+                  className="border-b border-border py-4"
                 >
-                  <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex items-baseline justify-between gap-3">
                     <h3 className="text-sm font-semibold">
                       {pick(award.title, lang)}
                     </h3>
-                    <span className="font-mono text-xs text-muted-foreground">
+                    <span className="shrink-0 font-sans text-xs tabular-nums text-muted-foreground">
                       {award.year}
                     </span>
                   </div>
@@ -323,31 +213,26 @@ export default async function AboutPage({
 
         <Timeline lang={lang} dict={dict} />
 
-        <section className="mt-14 border-t pt-10">
+        <section className="mt-14 border-t border-border pt-10">
           <h2 className="text-xl font-semibold tracking-tight">
             {dict.about.skillsHeading}
           </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid gap-8 sm:grid-cols-3">
             {skills.map((group) => {
               const Icon = skillIcons[group.id];
               return (
-                <div
-                  key={group.id}
-                  className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)]"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="inline-flex size-8 items-center justify-center rounded-lg border border-blue-500/25 bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                      <Icon className="size-4" />
-                    </div>
+                <div key={group.id} className="space-y-3">
+                  <div className="flex items-center gap-2 border-b border-border pb-2.5">
+                    <Icon className="size-4 shrink-0 text-tech-accent" />
                     <h3 className="text-sm font-semibold tracking-tight">
                       {pick(group.category, lang)}
                     </h3>
                   </div>
-                  <ul className="mt-4 flex flex-wrap gap-2">
+                  <ul className="flex flex-wrap gap-1.5">
                     {group.items.map((item) => (
                       <li
                         key={item}
-                        className="rounded-md border border-border bg-muted/60 px-2.5 py-1 font-mono text-xs text-foreground/80"
+                        className="rounded-sm bg-muted/75 px-2 py-0.5 font-sans text-xs font-medium text-foreground/85"
                       >
                         {item}
                       </li>
@@ -358,12 +243,6 @@ export default async function AboutPage({
             })}
           </div>
         </section>
-
-        {site.features.lab && (
-          <section className="mt-14 border-t pt-10">
-            <SignalLabBanner lang={lang} dict={dict} />
-          </section>
-        )}
       </main>
     </PageViewTransition>
   );

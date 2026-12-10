@@ -22,13 +22,6 @@ export const education: Education[] = [
     end: '2027',
     expected: true,
     gpa: null,
-    thesis: {
-      title: {
-        vi: 'Hệ thống UAV tích hợp LiDAR để quét không gian 3D và số hóa công trình',
-        en: 'LiDAR-integrated UAV system for 3D spatial scanning and structural digitization',
-      },
-      advisor: null,
-    },
     courses: null,
     url: 'https://phys.hcmus.edu.vn/',
   },

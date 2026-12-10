@@ -31,8 +31,11 @@ export const infraredProductCounter: Project = {
       'Simulated and verified full circuit operation in Proteus.',
     ],
   },
+  // TODO(Linh): điền một câu kết quả cụ thể (VI+EN) cho result (phạm vi cảm biến, số đếm tối đa hoặc kết quả mô phỏng Proteus).
+  result: null,
   results: null,
   lessons: null,
+  // TODO(Linh): thay ảnh cover cho infrared-product-counter-circuit (public/projects/infrared-product-counter-circuit/cover.webp)
   cover: {
     src: '/images/projects/infrared-product-counter-circuit.webp',
     alt: {

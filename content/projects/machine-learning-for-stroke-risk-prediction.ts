@@ -31,8 +31,11 @@ export const strokeRiskMl: Project = {
       'Benchmarked multiple machine learning algorithms on the clinical dataset.',
     ],
   },
+  // TODO(Linh): điền một câu kết quả cụ thể (VI+EN) cho result (kích thước tập dữ liệu, chỉ số F1/ROC-AUC tốt nhất).
+  result: null,
   results: null,
   lessons: null,
+  // TODO(Linh): thay ảnh cover cho machine-learning-for-stroke-risk-prediction (public/projects/machine-learning-for-stroke-risk-prediction/cover.webp)
   cover: {
     src: '/images/projects/machine-learning-for-stroke-risk-prediction.avif',
     alt: {

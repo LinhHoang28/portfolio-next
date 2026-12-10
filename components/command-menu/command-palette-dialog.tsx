@@ -3,7 +3,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Route } from 'next';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/theme-provider';
 import {
   Activity,
   ArrowRight,
@@ -332,7 +332,7 @@ export function CommandPaletteDialog({
                         </span>
                       </span>
                       <span className="ml-3 flex shrink-0 items-center gap-2">
-                        <span className="font-mono text-[10px] text-muted-foreground">
+                        <span className="font-sans text-[10px] text-muted-foreground">
                           {item.group}
                         </span>
                         {selected && <ArrowRight className="size-3.5" />}

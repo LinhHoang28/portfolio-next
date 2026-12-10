@@ -1,21 +1,18 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, Mail, Send } from 'lucide-react';
-import {
-  submitContactAction,
-  type ContactFormState,
-} from '@/app/actions/contact';
+import { useState, type FormEvent } from 'react';
+import { Loader2, Send } from 'lucide-react';
 import { useI18n } from '@/i18n/dictionary-provider';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const initialState: ContactFormState = {
-  status: 'idle',
-};
+type FormStatus = 'idle' | 'sending' | 'success' | 'error';
+type FieldName = 'name' | 'email' | 'subject' | 'message';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const inputBaseClass =
-  'w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground/70 focus-visible:border-blue-500/60 focus-visible:ring-2 focus-visible:ring-blue-500/50 aria-[invalid=true]:border-destructive';
+  'w-full rounded-md border border-input/75 bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-150 placeholder:text-muted-foreground focus-visible:border-tech-accent focus-visible:ring-2 focus-visible:ring-ring aria-[invalid=true]:border-destructive';
 
 function RequiredMark() {
   return (
@@ -25,185 +22,171 @@ function RequiredMark() {
   );
 }
 
+const emptyValues = {
+  name: '',
+  email: '',
+  subject: '',
+  message: '',
+  website: '',
+};
+
 export function ContactForm({
-  fallbackMailtoEmail = null,
   className,
 }: {
-  fallbackMailtoEmail?: string | null;
   className?: string;
 }) {
   const { lang, t } = useI18n();
-  const [state, formAction, isPending] = useActionState(
-    submitContactAction,
-    initialState,
-  );
-  const startedAtRef = useRef<HTMLInputElement | null>(null);
-  const [draft, setDraft] = useState({
-    name: '',
-    subject: '',
-    message: '',
-  });
+  const [values, setValues] = useState(emptyValues);
+  const [status, setStatus] = useState<FormStatus>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [invalidField, setInvalidField] = useState<FieldName | null>(null);
 
-  useEffect(() => {
-    if (startedAtRef.current && !startedAtRef.current.value) {
-      startedAtRef.current.value = String(Date.now());
+  function validateClient(): { field: FieldName; error: string } | null {
+    const name = values.name.trim();
+    const email = values.email.trim();
+    const subject = values.subject.trim();
+    const message = values.message.trim();
+
+    if (name.length < 1) return { field: 'name', error: t('contact', 'errNameMin') };
+    if (name.length > 80) return { field: 'name', error: t('contact', 'errNameMax') };
+    if (!EMAIL_RE.test(email)) return { field: 'email', error: t('contact', 'errEmail') };
+    if (email.length > 120) return { field: 'email', error: t('contact', 'errEmailMax') };
+    if (subject.length < 1) return { field: 'subject', error: t('contact', 'errSubjectMin') };
+    if (subject.length > 120) return { field: 'subject', error: t('contact', 'errSubjectMax') };
+    if (message.length < 10) return { field: 'message', error: t('contact', 'errMessageMin') };
+    if (message.length > 2000) return { field: 'message', error: t('contact', 'errMessageMax') };
+    return null;
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === 'sending') return;
+
+    // Honeypot filled by bot: forward to /api/contact so server honeypot returns 200 without sending
+    if (values.website.trim().length > 0) {
+      setInvalidField(null);
+      setStatus('sending');
+      setStatusMessage(t('contact', 'sending'));
+      try {
+        await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...values, lang }),
+        });
+      } catch {
+        // Ignore network errors for honeypot submissions
+      }
+      setStatus('success');
+      setStatusMessage(t('contact', 'successMessage'));
+      setValues(emptyValues);
+      return;
     }
-  }, []);
 
-  if (fallbackMailtoEmail) {
-    const mailtoHref = `mailto:${fallbackMailtoEmail}?subject=${encodeURIComponent(
-      draft.subject || '[Portfolio] Contact',
-    )}&body=${encodeURIComponent(
-      `${draft.name ? `${draft.name}\n\n` : ''}${draft.message}`,
-    )}`;
+    const validationError = validateClient();
+    if (validationError) {
+      setInvalidField(validationError.field);
+      setStatus('error');
+      setStatusMessage(validationError.error);
+      return;
+    }
 
-    return (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!e.currentTarget.reportValidity()) return;
-          window.location.href = mailtoHref;
-        }}
-        className={cn(
-          'mx-auto mt-6 flex max-w-lg flex-col gap-4 rounded-2xl border bg-card p-6 text-left shadow-xs',
-          className,
-        )}
-      >
-        <div>
-          <label htmlFor="mailto-name" className="mb-1.5 block text-sm font-medium">
-            {t('contact', 'nameLabel')}
-            <RequiredMark />
-          </label>
-          <input
-            id="mailto-name"
-            type="text"
-            required
-            aria-required="true"
-            value={draft.name}
-            onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-            placeholder={t('contact', 'namePlaceholder')}
-            className={inputBaseClass}
-          />
-        </div>
-        <div>
-          <label htmlFor="mailto-subject" className="mb-1.5 block text-sm font-medium">
-            {t('contact', 'subjectLabel')}
-            <RequiredMark />
-          </label>
-          <input
-            id="mailto-subject"
-            type="text"
-            required
-            aria-required="true"
-            value={draft.subject}
-            onChange={(e) => setDraft((d) => ({ ...d, subject: e.target.value }))}
-            placeholder={t('contact', 'subjectPlaceholder')}
-            className={inputBaseClass}
-          />
-        </div>
-        <div>
-          <label htmlFor="mailto-message" className="mb-1.5 block text-sm font-medium">
-            {t('contact', 'messageLabel')}
-            <RequiredMark />
-          </label>
-          <textarea
-            id="mailto-message"
-            rows={4}
-            required
-            aria-required="true"
-            value={draft.message}
-            onChange={(e) => setDraft((d) => ({ ...d, message: e.target.value }))}
-            placeholder={t('contact', 'messagePlaceholder')}
-            className={`${inputBaseClass} resize-y`}
-          />
-        </div>
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[11px] text-muted-foreground">
-            {t('contact', 'requiredLegend')}
-          </p>
-          <Button
-            type="submit"
-            className="h-11 w-full cursor-pointer justify-center sm:w-auto sm:min-w-[210px]"
-          >
-            <Mail className="size-4" />
-            {t('contact', 'mailtoFallback')}
-          </Button>
-        </div>
-      </form>
-    );
+    setInvalidField(null);
+    setStatus('sending');
+    setStatusMessage(t('contact', 'sending'));
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: values.name,
+          email: values.email,
+          subject: values.subject,
+          message: values.message,
+          website: values.website,
+          lang,
+        }),
+      });
+
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; error?: string }
+        | null;
+
+      if (!res.ok || !data?.ok) {
+        setStatus('error');
+        setStatusMessage(data?.error || t('contact', 'errSendFailed'));
+        return;
+      }
+
+      setStatus('success');
+      setStatusMessage(t('contact', 'successMessage'));
+      setValues(emptyValues);
+    } catch {
+      setStatus('error');
+      setStatusMessage(t('contact', 'errSendFailed'));
+    }
   }
 
   return (
     <form
-      action={formAction}
+      onSubmit={handleSubmit}
       noValidate
       className={cn(
-        'mx-auto mt-6 flex max-w-lg flex-col gap-4 rounded-2xl border bg-card p-6 text-left shadow-xs',
+        'mx-auto mt-6 flex max-w-lg flex-col gap-4 rounded-lg border border-border bg-card p-5 text-left sm:p-6',
         className,
       )}
     >
-      <input type="hidden" name="lang" value={lang} />
-      <input ref={startedAtRef} type="hidden" name="startedAt" defaultValue="" />
-
       <div className="hidden" aria-hidden="true">
-        <label htmlFor="website">Website</label>
+        <label htmlFor="contact-website">Website</label>
         <input
-          id="website"
+          id="contact-website"
           name="website"
           type="text"
           tabIndex={-1}
           autoComplete="off"
+          value={values.website}
+          onChange={(e) => setValues((v) => ({ ...v, website: e.target.value }))}
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium">
-            {t('contact', 'nameLabel')}
-            <RequiredMark />
-          </label>
-          <input
-            id="contact-name"
-            name="name"
-            type="text"
-            required
-            aria-required="true"
-            defaultValue={state.values?.name ?? ''}
-            placeholder={t('contact', 'namePlaceholder')}
-            aria-invalid={Boolean(state.errors?.name)}
-            aria-describedby={state.errors?.name ? 'name-error' : undefined}
-            className={inputBaseClass}
-          />
-          {state.errors?.name?.[0] && (
-            <p id="name-error" className="mt-1 text-xs text-destructive" role="alert">
-              {state.errors.name[0]}
-            </p>
-          )}
-        </div>
+      <div>
+        <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium">
+          {t('contact', 'nameLabel')}
+          <RequiredMark />
+        </label>
+        <input
+          id="contact-name"
+          name="name"
+          type="text"
+          required
+          aria-required="true"
+          autoComplete="name"
+          aria-invalid={invalidField === 'name'}
+          value={values.name}
+          onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
+          placeholder={t('contact', 'namePlaceholder')}
+          className={inputBaseClass}
+        />
+      </div>
 
-        <div>
-          <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium">
-            {t('contact', 'emailLabel')}
-            <RequiredMark />
-          </label>
-          <input
-            id="contact-email"
-            name="email"
-            type="email"
-            required
-            aria-required="true"
-            defaultValue={state.values?.email ?? ''}
-            placeholder={t('contact', 'emailPlaceholder')}
-            aria-invalid={Boolean(state.errors?.email)}
-            aria-describedby={state.errors?.email ? 'email-error' : undefined}
-            className={inputBaseClass}
-          />
-          {state.errors?.email?.[0] && (
-            <p id="email-error" className="mt-1 text-xs text-destructive" role="alert">
-              {state.errors.email[0]}
-            </p>
-          )}
-        </div>
+      <div>
+        <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium">
+          {t('contact', 'emailLabel')}
+          <RequiredMark />
+        </label>
+        <input
+          id="contact-email"
+          name="email"
+          type="email"
+          required
+          aria-required="true"
+          autoComplete="email"
+          aria-invalid={invalidField === 'email'}
+          value={values.email}
+          onChange={(e) => setValues((v) => ({ ...v, email: e.target.value }))}
+          placeholder={t('contact', 'emailPlaceholder')}
+          className={inputBaseClass}
+        />
       </div>
 
       <div>
@@ -217,17 +200,13 @@ export function ContactForm({
           type="text"
           required
           aria-required="true"
-          defaultValue={state.values?.subject ?? ''}
+          autoComplete="off"
+          aria-invalid={invalidField === 'subject'}
+          value={values.subject}
+          onChange={(e) => setValues((v) => ({ ...v, subject: e.target.value }))}
           placeholder={t('contact', 'subjectPlaceholder')}
-          aria-invalid={Boolean(state.errors?.subject)}
-          aria-describedby={state.errors?.subject ? 'subject-error' : undefined}
           className={inputBaseClass}
         />
-        {state.errors?.subject?.[0] && (
-          <p id="subject-error" className="mt-1 text-xs text-destructive" role="alert">
-            {state.errors.subject[0]}
-          </p>
-        )}
       </div>
 
       <div>
@@ -241,29 +220,22 @@ export function ContactForm({
           rows={4}
           required
           aria-required="true"
-          defaultValue={state.values?.message ?? ''}
+          autoComplete="off"
+          aria-invalid={invalidField === 'message'}
+          value={values.message}
+          onChange={(e) => setValues((v) => ({ ...v, message: e.target.value }))}
           placeholder={t('contact', 'messagePlaceholder')}
-          aria-invalid={Boolean(state.errors?.message)}
-          aria-describedby={state.errors?.message ? 'message-error' : undefined}
           className={`${inputBaseClass} resize-y`}
         />
-        {state.errors?.message?.[0] && (
-          <p id="message-error" className="mt-1 text-xs text-destructive" role="alert">
-            {state.errors.message[0]}
-          </p>
-        )}
       </div>
 
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-mono text-[11px] text-muted-foreground">
-          {t('contact', 'requiredLegend')}
-        </p>
+      <div className="mt-2 flex justify-end">
         <Button
           type="submit"
-          disabled={isPending}
+          disabled={status === 'sending'}
           className="h-11 w-full cursor-pointer justify-center sm:w-auto sm:min-w-[210px]"
         >
-          {isPending ? (
+          {status === 'sending' ? (
             <>
               <Loader2 className="size-4 animate-spin" />
               {t('contact', 'sending')}
@@ -277,19 +249,18 @@ export function ContactForm({
         </Button>
       </div>
 
-      {state.status !== 'idle' && state.message && (
-        <div
-          aria-live="polite"
-          className={
-            state.status === 'success'
-              ? 'flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-sm font-medium text-emerald-700 dark:text-emerald-400'
-              : 'rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive'
-          }
-        >
-          {state.status === 'success' && <CheckCircle2 className="size-4 shrink-0" />}
-          <span>{state.message}</span>
-        </div>
-      )}
+      <p
+        aria-live="polite"
+        className={cn(
+          'min-h-[1.25rem] text-sm',
+          status === 'idle' && 'sr-only',
+          status === 'sending' && 'text-muted-foreground',
+          status === 'success' && 'font-medium text-emerald-700 dark:text-emerald-400',
+          status === 'error' && 'text-destructive',
+        )}
+      >
+        {status === 'idle' ? '' : statusMessage}
+      </p>
     </form>
   );
 }

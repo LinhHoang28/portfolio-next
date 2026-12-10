@@ -24,11 +24,23 @@ export const EXCLUDED_REPOS = new Set<string>([
   'linhhoang28',
 ]);
 
+const PORTFOLIO_FALLBACK_DESC: Record<Locale, string> = {
+  en: 'Personal engineering portfolio & interactive signal processing lab built with Next.js.',
+  vi: 'Website portfolio kỹ thuật & phòng thí nghiệm xử lý tín hiệu tương tác xây dựng với Next.js.',
+};
+
 /** Optional localized fallback descriptions (by lowercase repo name) when GitHub API description is empty. */
 export const REPO_DESCRIPTION_FALLBACKS: Record<
   string,
   Record<Locale, string>
-> = {};
+> = {
+  'portfolio-next': PORTFOLIO_FALLBACK_DESC,
+  'portfolio-next.js': PORTFOLIO_FALLBACK_DESC,
+  finance_planner: {
+    en: 'Full-stack personal finance and expense tracking web application.',
+    vi: 'Ứng dụng web quản lý tài chính và theo dõi chi tiêu cá nhân full-stack.',
+  },
+};
 
 export const GITHUB_REPO_LIMIT = 4;
 
@@ -61,8 +73,12 @@ export function curateGitHubRepos(
     );
     if (aLinked !== bLinked) return aLinked ? -1 : 1;
 
-    const aHasDesc = Boolean(a.description?.trim());
-    const bHasDesc = Boolean(b.description?.trim());
+    const aHasDesc = Boolean(
+      a.description?.trim() || REPO_DESCRIPTION_FALLBACKS[a.name.toLowerCase()],
+    );
+    const bHasDesc = Boolean(
+      b.description?.trim() || REPO_DESCRIPTION_FALLBACKS[b.name.toLowerCase()],
+    );
     if (aHasDesc !== bHasDesc) return aHasDesc ? -1 : 1;
 
     return (

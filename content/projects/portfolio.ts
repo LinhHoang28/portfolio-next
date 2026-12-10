@@ -45,8 +45,11 @@ export const portfolioNext: Project = {
       'Implemented an interactive Canvas Nyquist sampling & EMA filter lab alongside automated i18n and content validation checks.',
     ],
   },
+  // TODO(Linh): điền một câu kết quả cụ thể (VI+EN) cho result (Lighthouse, số trang tĩnh build hoặc điểm kiểm tra).
+  result: null,
   results: null,
   lessons: null,
+  // TODO(Linh): thay ảnh cover cho portfolio (public/projects/portfolio/cover.webp)
   cover: {
     src: '/images/projects/portfolio.avif',
     alt: {

@@ -12,13 +12,13 @@ function UavDynamicsSchematic() {
       <line x1="88" y1="168" x2="88" y2="38" className="stroke-foreground/35" strokeWidth="1.2" />
       <line x1="88" y1="168" x2="328" y2="168" className="stroke-foreground/35" strokeWidth="1.2" />
       <line x1="88" y1="168" x2="42" y2="202" className="stroke-foreground/35" strokeWidth="1.2" />
-      <text x="95" y="45" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="95" y="45" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         Z (m)
       </text>
-      <text x="310" y="184" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="310" y="184" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         X (m)
       </text>
-      <text x="24" y="206" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="24" y="206" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         Y
       </text>
 
@@ -41,26 +41,26 @@ function UavDynamicsSchematic() {
       {/* 3D Flight trajectory */}
       <path
         d="M96 154 C 138 118, 174 144, 214 96 C 246 58, 282 72, 314 48"
-        className="stroke-blue-600 dark:stroke-blue-400"
+        className="stroke-tech-accent"
         strokeWidth="2.4"
         strokeLinecap="round"
       />
 
       {/* Waypoints */}
       <circle cx="96" cy="154" r="3.5" className="fill-foreground/60" />
-      <circle cx="214" cy="96" r="4" className="fill-blue-600 dark:fill-blue-400" />
+      <circle cx="214" cy="96" r="4" className="fill-tech-accent" />
       <circle cx="314" cy="48" r="4.5" className="fill-emerald-500" />
 
       {/* Roll / Pitch / Yaw Attitude Frame at Waypoint */}
       <g transform="translate(214 96)">
         <line x1="-22" y1="8" x2="22" y2="-8" className="stroke-foreground/75" strokeWidth="1.6" />
         <line x1="-10" y1="-16" x2="10" y2="16" className="stroke-amber-500" strokeWidth="1.4" />
-        <text x="16" y="-12" className="fill-blue-600 font-mono text-[9px] dark:fill-blue-400">
+        <text x="16" y="-12" className="fill-tech-accent font-sans tabular-nums text-[9px]">
           ψ · θ · φ
         </text>
       </g>
 
-      <text x="18" y="22" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="18" y="22" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         6-DOF TRAJECTORY · RK4 SOLVER
       </text>
     </svg>
@@ -82,20 +82,20 @@ function EegBciSchematic() {
         width="108"
         height="156"
         rx="4"
-        className="fill-blue-500/[0.08] stroke-blue-500/35"
+        className="fill-tech-accent/[0.08] stroke-tech-accent/35"
         strokeWidth="1"
         strokeDasharray="3 3"
       />
       <text
         x="192"
         y="50"
-        className="fill-blue-600 font-mono text-[9px] dark:fill-blue-400"
+        className="fill-tech-accent font-sans tabular-nums text-[9px]"
       >
         MI WINDOW · CLASSIFY
       </text>
 
       {/* Channel C3 */}
-      <text x="18" y="76" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="18" y="76" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         C3
       </text>
       <path
@@ -105,17 +105,17 @@ function EegBciSchematic() {
       />
 
       {/* Channel Cz (Primary Alpha/Beta response) */}
-      <text x="18" y="122" className="fill-blue-600 font-mono text-[10px] dark:fill-blue-400">
+      <text x="18" y="122" className="fill-tech-accent font-sans tabular-nums text-[10px]">
         Cz
       </text>
       <path
         d="M44 120 Q 56 106, 68 120 T 92 120 T 116 120 T 140 120 T 164 120 T 188 100 T 212 138 T 236 96 T 260 134 T 284 114 T 308 120 T 332 120 T 356 120 T 380 120"
-        className="stroke-blue-600 dark:stroke-blue-400"
+        className="stroke-tech-accent"
         strokeWidth="2"
       />
 
       {/* Channel C4 */}
-      <text x="18" y="168" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="18" y="168" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         C4
       </text>
       <path
@@ -124,7 +124,7 @@ function EegBciSchematic() {
         strokeWidth="1.4"
       />
 
-      <text x="18" y="22" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="18" y="22" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         EEG BANDPASS · α (8–12 Hz) · β (13–30 Hz)
       </text>
     </svg>
@@ -142,10 +142,10 @@ function CoordinateScannerSchematic() {
       {/* 3-Axis Mechanical Frame */}
       <rect x="74" y="42" width="252" height="150" rx="4" className="stroke-foreground/25" strokeWidth="1.2" />
       <line x1="74" y1="74" x2="326" y2="74" className="stroke-foreground/45" strokeWidth="2" />
-      <rect x="186" y="64" width="28" height="20" rx="2" className="fill-card stroke-blue-600 dark:stroke-blue-400" strokeWidth="1.5" />
+      <rect x="186" y="64" width="28" height="20" rx="2" className="fill-card stroke-tech-accent" strokeWidth="1.5" />
 
       {/* Optical / Laser triangulation beam */}
-      <line x1="200" y1="84" x2="200" y2="144" className="stroke-blue-600 dark:stroke-blue-400" strokeWidth="1.4" strokeDasharray="3 2" />
+      <line x1="200" y1="84" x2="200" y2="144" className="stroke-tech-accent" strokeWidth="1.4" strokeDasharray="3 2" />
       <line x1="200" y1="144" x2="232" y2="84" className="stroke-emerald-500/75" strokeWidth="1.2" strokeDasharray="3 3" />
 
       {/* Scanned 3D surface mesh */}
@@ -154,11 +154,11 @@ function CoordinateScannerSchematic() {
         className="stroke-foreground/65"
         strokeWidth="1.8"
       />
-      <circle cx="156" cy="144" r="2.2" className="fill-blue-600 dark:fill-blue-400" />
+      <circle cx="156" cy="144" r="2.2" className="fill-tech-accent" />
       <circle cx="200" cy="144" r="3" className="fill-emerald-500" />
-      <circle cx="242" cy="150" r="2.2" className="fill-blue-600 dark:fill-blue-400" />
+      <circle cx="242" cy="150" r="2.2" className="fill-tech-accent" />
 
-      <text x="18" y="22" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="18" y="22" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         3-AXIS GANTRY · SURFACE RECONSTRUCTION
       </text>
     </svg>
@@ -175,19 +175,19 @@ function EmbeddedCircuitSchematic() {
     >
       <path d="M56 112 H118 M152 112 H214 M248 112 H286" className="stroke-foreground/45" strokeWidth="1.5" />
       {/* IR Sensor Pair */}
-      <circle cx="135" cy="112" r="17" className="fill-card stroke-blue-600 dark:stroke-blue-400" strokeWidth="1.5" />
-      <path d="M128 112 H142 M137 107 L142 112 L137 117" className="stroke-blue-600 dark:stroke-blue-400" strokeWidth="1.4" />
+      <circle cx="135" cy="112" r="17" className="fill-card stroke-tech-accent" strokeWidth="1.5" />
+      <path d="M128 112 H142 M137 107 L142 112 L137 117" className="stroke-tech-accent" strokeWidth="1.4" />
       {/* Schmitt Trigger / Counter IC */}
       <rect x="214" y="88" width="34" height="48" rx="3" className="fill-card stroke-foreground/50" strokeWidth="1.5" />
-      <text x="223" y="116" className="fill-muted-foreground font-mono text-[9px]">
+      <text x="223" y="116" className="fill-muted-foreground font-sans tabular-nums text-[9px]">
         CNT
       </text>
       {/* 7-Segment Display */}
       <rect x="286" y="84" width="60" height="56" rx="4" className="fill-muted/60 stroke-foreground/45" strokeWidth="1.4" />
-      <text x="300" y="120" className="fill-emerald-500 font-mono text-[22px] font-bold">
+      <text x="300" y="120" className="fill-emerald-500 font-sans tabular-nums text-[22px] font-bold">
         042
       </text>
-      <text x="18" y="22" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="18" y="22" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         IR PULSE COUNTER · 7-SEG DIGITAL LOGIC
       </text>
     </svg>
@@ -202,20 +202,20 @@ function SoftwareArchitectureSchematic() {
       aria-hidden="true"
       className="h-full w-full"
     >
-      <rect x="44" y="64" width="96" height="40" rx="6" className="fill-card stroke-blue-600/60 dark:stroke-blue-400/60" strokeWidth="1.4" />
-      <text x="64" y="88" className="fill-foreground font-mono text-[11px]">
+      <rect x="44" y="64" width="96" height="40" rx="6" className="fill-card stroke-tech-accent/60" strokeWidth="1.4" />
+      <text x="64" y="88" className="fill-foreground font-sans tabular-nums text-[11px]">
         Route / Hub
       </text>
       <path d="M140 84 H176 V64 H206 M176 84 V144 H206" className="stroke-foreground/40" strokeWidth="1.4" />
       <rect x="206" y="46" width="140" height="36" rx="6" className="fill-card stroke-foreground/35" strokeWidth="1.3" />
-      <text x="224" y="68" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="224" y="68" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         Core Module · OOP
       </text>
       <rect x="206" y="126" width="140" height="36" rx="6" className="fill-card stroke-emerald-500/50" strokeWidth="1.3" />
-      <text x="224" y="148" className="fill-emerald-600 font-mono text-[10px] dark:fill-emerald-400">
+      <text x="224" y="148" className="fill-emerald-600 font-sans tabular-nums text-[10px] dark:fill-emerald-400">
         Dispatch Stream
       </text>
-      <text x="18" y="22" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="18" y="22" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         MODULAR SYSTEM ARCHITECTURE
       </text>
     </svg>
@@ -233,15 +233,15 @@ function AiMetricsSchematic() {
       <line x1="68" y1="176" x2="68" y2="54" className="stroke-foreground/35" strokeWidth="1.2" />
       <line x1="68" y1="176" x2="214" y2="176" className="stroke-foreground/35" strokeWidth="1.2" />
       <line x1="68" y1="176" x2="210" y2="58" className="stroke-border" strokeWidth="1.1" strokeDasharray="4 4" />
-      <path d="M68 176 Q 78 68, 210 58" className="stroke-blue-600 dark:stroke-blue-400" strokeWidth="2.2" />
+      <path d="M68 176 Q 78 68, 210 58" className="stroke-tech-accent" strokeWidth="2.2" />
       {/* Feature bars */}
       <g transform="translate(242 74)">
-        <rect x="0" y="0" width="112" height="10" rx="2" className="fill-blue-600/80 dark:fill-blue-400/80" />
-        <rect x="0" y="24" width="84" height="10" rx="2" className="fill-blue-600/55 dark:fill-blue-400/55" />
+        <rect x="0" y="0" width="112" height="10" rx="2" className="fill-tech-accent/80" />
+        <rect x="0" y="24" width="84" height="10" rx="2" className="fill-tech-accent/55" />
         <rect x="0" y="48" width="62" height="10" rx="2" className="fill-foreground/30" />
         <rect x="0" y="72" width="44" height="10" rx="2" className="fill-foreground/20" />
       </g>
-      <text x="18" y="22" className="fill-muted-foreground font-mono text-[10px]">
+      <text x="18" y="22" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
         ROC-AUC · FEATURE ATTRIBUTION
       </text>
     </svg>

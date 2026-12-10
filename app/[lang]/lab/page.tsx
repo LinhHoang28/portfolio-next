@@ -56,14 +56,14 @@ export default async function LabPage({
         <Link
           href={`/${lang}/about` as Route}
           transitionTypes={['nav-back']}
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1.5 font-sans text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" />
           {dict.ui.backToAbout}
         </Link>
 
-        <header className="mt-6 space-y-2 border-b pb-6">
-          <p className="font-mono text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">
+        <header className="mt-6 space-y-2 border-b border-border pb-6">
+          <p className="font-sans text-xs font-semibold tracking-[0.06em] uppercase text-tech-accent">
             {dict.lab.pageEyebrow}
           </p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -78,14 +78,14 @@ export default async function LabPage({
           <SignalSandboxDynamic />
         </section>
 
-        <section className="mt-10 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.25)] sm:p-6">
-          <div className="flex items-center gap-2 font-mono text-xs font-medium text-blue-600 dark:text-blue-400">
+        <section className="mt-10 border-t border-border pt-8">
+          <div className="flex items-center gap-2 font-sans text-xs font-semibold tracking-[0.06em] uppercase text-tech-accent">
             <Sigma className="size-4" />
             <span>{dict.lab.formulasTitle}</span>
           </div>
 
           <div className="mt-5 grid gap-6 md:grid-cols-2">
-            <div className="rounded-xl border border-border bg-muted/40 p-4 dark:bg-background/60">
+            <div className="rounded-md border border-border bg-card p-4">
               <div
                 className="overflow-x-auto py-2 text-center text-sm"
                 dangerouslySetInnerHTML={{ __html: nyquistHtml }}
@@ -95,7 +95,7 @@ export default async function LabPage({
               </p>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/40 p-4 dark:bg-background/60">
+            <div className="rounded-md border border-border bg-card p-4">
               <div
                 className="overflow-x-auto py-2 text-center text-sm"
                 dangerouslySetInnerHTML={{ __html: emaHtml }}

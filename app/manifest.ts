@@ -1,19 +1,22 @@
 import type { MetadataRoute } from 'next';
 import { defaultLocale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/get-dictionary';
 import { pick } from '@/i18n/localized';
 import { SITE_URL } from '@/lib/site-config';
 import { profile } from '@/content/profile';
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const dict = await getDictionary(defaultLocale);
+
   return {
     id: `${SITE_URL}/${defaultLocale}`,
-    name: `${profile.displayName} — ${pick(profile.title, defaultLocale)}`,
-    short_name: profile.displayName,
+    name: `${dict.site.name} — ${pick(profile.title, defaultLocale)}`,
+    short_name: dict.site.name,
     description: pick(profile.summary, defaultLocale),
     start_url: `/${defaultLocale}`,
     display: 'standalone',
-    background_color: '#09090b',
-    theme_color: '#09090b',
+    background_color: '#F7F5F0',
+    theme_color: '#14130F',
     icons: [
       {
         src: '/favicon.ico',

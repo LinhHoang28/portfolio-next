@@ -23,7 +23,7 @@ export function LanguageSwitcher({ lang }: { lang: Locale }) {
   return (
     <nav
       aria-label={t('nav', 'language')}
-      className="inline-flex items-center rounded-md border bg-muted/40 p-0.5 font-mono text-xs"
+      className="inline-flex items-center rounded-md border bg-muted/40 p-0.5 font-sans text-xs"
     >
       {locales.map((l) => {
         const active = l === lang;
@@ -38,7 +38,7 @@ export function LanguageSwitcher({ lang }: { lang: Locale }) {
               document.cookie = `NEXT_LOCALE=${l}; path=/; max-age=31536000; samesite=lax`;
             }}
             className={cn(
-              'rounded px-2 py-1 transition-colors',
+              'inline-flex min-h-11 items-center justify-center rounded px-2.5 py-1 transition-colors sm:min-h-0 sm:px-2',
               active
                 ? 'bg-background font-semibold text-foreground shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground',

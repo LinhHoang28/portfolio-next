@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   images: {
+    formats: ['image/avif', 'image/webp'],
     qualities: [75, 90],
   },
   async headers() {

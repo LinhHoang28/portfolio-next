@@ -59,7 +59,6 @@ export type Education = {
   end: Maybe<string>;
   expected?: boolean;
   gpa: Maybe<{ value: string; scale: string }>;
-  thesis: Maybe<{ title: Localized; advisor: Maybe<string> }>;
   courses: Maybe<Localized<string[]>>;
   url: Maybe<string>;
 };
@@ -95,7 +94,7 @@ export type ProjectCategory =
   | 'ai'
   | 'software';
 
-export type ProjectStatus = 'done' | 'in-progress';
+export type ProjectStatus = 'done' | 'in-progress' | 'exploratory';
 
 export type ProjectResult = {
   label: Localized;
@@ -115,8 +114,10 @@ export type Project = {
   problem: Maybe<Localized>;
   approach: Maybe<Localized<string[]>>;
   bullets: Localized<string[]>;
+  result?: Maybe<Localized>;
   results: Maybe<ProjectResult[]>;
   lessons: Maybe<Localized>;
+  coverAlt?: Maybe<Localized>;
   coverImage?: Maybe<MediaAsset | string>;
   cover: Maybe<MediaAsset>;
   gallery: Maybe<MediaAsset[]>;
@@ -142,8 +143,10 @@ export type LocalizedProject = {
   problem: Maybe<string>;
   approach: Maybe<string[]>;
   bullets: string[];
+  result?: Maybe<string>;
   results: Maybe<{ label: string; value: string }[]>;
   lessons: Maybe<string>;
+  coverAlt?: Maybe<string>;
   coverImage?: Maybe<{ src: string; alt: string; width: number; height: number }>;
   cover: Maybe<{ src: string; alt: string; width: number; height: number }>;
   gallery: Maybe<{ src: string; alt: string; width: number; height: number }[]>;

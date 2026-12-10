@@ -1,6 +1,8 @@
 import { ImageResponse } from 'next/og';
 import { defaultLocale, hasLocale, locales } from '@/i18n/config';
+import { getDictionary } from '@/i18n/get-dictionary';
 import { pick } from '@/i18n/localized';
+import { getOgFonts } from '@/lib/og-fonts';
 import { getProjectBySlug, getVisibleProjects } from '@/content/projects';
 import { profile } from '@/content/profile';
 
@@ -22,7 +24,11 @@ export default async function ProjectOpenGraphImage({
 }) {
   const { lang: rawLang, slug } = await params;
   const lang = hasLocale(rawLang) ? rawLang : defaultLocale;
-  const project = await getProjectBySlug(slug, lang);
+  const [dict, project, fonts] = await Promise.all([
+    getDictionary(lang),
+    getProjectBySlug(slug, lang),
+    getOgFonts(),
+  ]);
 
   const title = project?.title ?? pick(profile.title, lang);
   const description = project?.tagline ?? pick(profile.summary, lang);
@@ -38,8 +44,9 @@ export default async function ProjectOpenGraphImage({
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '72px 80px',
-          background: 'linear-gradient(135deg, #09090b 0%, #18181b 100%)',
-          color: '#fafafa',
+          background: '#F7F5F0',
+          color: '#1B1A17',
+          fontFamily: 'Be Vietnam Pro',
         }}
       >
         <div
@@ -49,24 +56,32 @@ export default async function ProjectOpenGraphImage({
             justifyContent: 'space-between',
           }}
         >
-          <div style={{ display: 'flex', fontSize: '22px', color: '#a1a1aa' }}>
-            {`${profile.displayName} · Case Study`}
+          <div style={{ display: 'flex', fontSize: '22px', fontWeight: 600, color: '#C2410C' }}>
+            {`${dict.site.name} · Case Study`}
           </div>
           {project?.year && (
-            <div style={{ fontSize: '22px', color: '#71717a' }}>
+            <div style={{ fontSize: '22px', fontWeight: 600, color: '#5C5A55' }}>
               {String(project.year)}
             </div>
           )}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          <div style={{ fontSize: '60px', fontWeight: 700, lineHeight: 1.15 }}>
+          <div
+            style={{
+              fontSize: '56px',
+              fontWeight: 700,
+              lineHeight: 1.15,
+              color: '#1B1A17',
+              fontFamily: 'Bricolage Grotesque',
+            }}
+          >
             {title}
           </div>
           <div
             style={{
-              fontSize: '28px',
-              color: '#d4d4d8',
+              fontSize: '26px',
+              color: '#5C5A55',
               maxWidth: '940px',
               lineHeight: 1.4,
             }}
@@ -82,10 +97,11 @@ export default async function ProjectOpenGraphImage({
               style={{
                 padding: '8px 18px',
                 borderRadius: '8px',
-                background: '#27272a',
-                border: '1px solid #3f3f46',
+                background: '#FFFFFF',
+                border: '1px solid #E4E0D8',
                 fontSize: '20px',
-                color: '#e4e4e7',
+                fontWeight: 600,
+                color: '#1B1A17',
               }}
             >
               {tag}
@@ -94,6 +110,6 @@ export default async function ProjectOpenGraphImage({
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts },
   );
 }

@@ -15,12 +15,7 @@ import { has } from '@/content/types';
 import { getFeaturedProjects } from '@/content/projects';
 import { Hero } from '@/components/hero';
 import { GitHubRepos, GitHubReposSkeleton } from '@/components/github-repos';
-import { isContactDeliveryConfigured } from '@/lib/contact';
-import { ContactForm } from '@/components/contact-form';
-import { CornerCrosshairs } from '@/components/corner-crosshairs';
 import { ProjectList } from '@/components/projects/project-list';
-import { SignalLabBanner } from '@/components/signal-lab/signal-lab-banner';
-import { Button } from '@/components/ui/button';
 import { PageViewTransition } from '@/components/page-view-transition';
 
 export async function generateMetadata({
@@ -31,12 +26,20 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
 
-  return pageMetadata(
-    lang,
-    '/',
-    `${profile.displayName} — ${pick(profile.title, lang)}`,
-    pick(profile.summary, lang),
-  );
+  const dict = await getDictionary(lang);
+  const fullTitle = `${dict.site.name} — ${pick(profile.title, lang)}`;
+
+  return {
+    ...pageMetadata(
+      lang,
+      '/',
+      fullTitle,
+      pick(profile.summary, lang),
+    ),
+    title: {
+      absolute: fullTitle,
+    },
+  };
 }
 
 export default async function HomePage({
@@ -63,9 +66,7 @@ export default async function HomePage({
     '@context': 'https://schema.org',
     '@type': 'Person',
     inLanguage: lang,
-    name: has(profile.legalName)
-      ? pick(profile.legalName, lang)
-      : profile.displayName,
+    name: dict.site.name,
     url: `${site.url}/${lang}`,
     jobTitle: pick(profile.headline, lang),
     description: pick(profile.summary, lang),
@@ -81,47 +82,34 @@ export default async function HomePage({
           __html: JSON.stringify(personJsonLd).replace(/</g, '\\u003c'),
         }}
       />
-      <main className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 sm:px-6">
         <Hero lang={lang} dict={dict} />
 
         {featured.length > 0 && (
-          <section id="featured" className="scroll-mt-24 border-b py-14">
-            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <section id="featured" className="scroll-mt-24 border-b border-border py-14">
+            <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <p className="font-mono text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                  <span className="text-muted-foreground/70">01 / </span>
+                <p className="font-sans text-xs font-semibold tracking-[0.06em] uppercase text-tech-accent">
                   {dict.home.featuredEyebrow}
                 </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight">
                   {dict.home.featuredHeading}
                 </h2>
               </div>
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="w-fit cursor-pointer"
+              <Link
+                href={`/${lang}/projects` as Route}
+                transitionTypes={['nav-forward']}
+                className="group inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-tech-accent"
               >
-                <Link
-                  href={`/${lang}/projects` as Route}
-                  transitionTypes={['nav-forward']}
-                >
-                  {dict.ui.viewAllProjects}
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
+                <span>{dict.ui.viewAllProjects}</span>
+                <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+              </Link>
             </div>
-            <ProjectList lang={lang} dict={dict} projects={featured} />
-          </section>
-        )}
-
-        {site.features.lab && (
-          <section aria-label={dict.ui.labCardTitle} className="border-b py-12">
-            <SignalLabBanner
+            <ProjectList
               lang={lang}
               dict={dict}
-              variant="compact"
-              sectionPrefix="02 /"
+              projects={featured}
+              variant="featured"
             />
           </section>
         )}
@@ -137,39 +125,6 @@ export default async function HomePage({
               dict={dict}
             />
           </Suspense>
-        )}
-
-        {site.features.contact && (
-          <section id="contact" className="scroll-mt-24 border-t py-14 text-center">
-            <p className="font-mono text-xs font-medium uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              <span className="text-muted-foreground/70">04 / </span>
-              {dict.home.connectEyebrow}
-            </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight">
-              {dict.home.contactHeading}
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              {dict.home.contactLeadBefore}{' '}
-              <Link
-                href={`/${lang}/projects` as Route}
-                transitionTypes={['nav-forward']}
-                className="font-medium text-foreground underline underline-offset-4"
-              >
-                {dict.home.contactLeadLink}
-              </Link>
-              {dict.home.contactLeadAfter}
-            </p>
-            <div className="relative mx-auto max-w-lg">
-              <CornerCrosshairs />
-              <ContactForm
-                fallbackMailtoEmail={
-                  !isContactDeliveryConfigured() && has(profile.email)
-                    ? profile.email
-                    : null
-                }
-              />
-            </div>
-          </section>
         )}
       </main>
     </PageViewTransition>

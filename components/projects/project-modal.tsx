@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ArrowUpRight, FileText, FolderGit2 } from 'lucide-react';
+import { ArrowRight, FileText, FolderGit2 } from 'lucide-react';
 import { useI18n } from '@/i18n/dictionary-provider';
 import { has, type LocalizedProject } from '@/content/types';
 import {
@@ -29,7 +29,7 @@ export function ProjectModal({ project }: { project: LocalizedProject }) {
     >
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.06em] tabular-nums text-muted-foreground">
             <span>{t('ui', 'caseStudyPreview')}</span>
             <span>· {project.year}</span>
           </div>
@@ -64,7 +64,7 @@ export function ProjectModal({ project }: { project: LocalizedProject }) {
             {project.stack.map((item) => (
               <span
                 key={item}
-                className="rounded-md bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground"
+                className="rounded-md bg-muted px-2.5 py-0.5 font-sans text-xs font-medium text-muted-foreground"
               >
                 {item}
               </span>
@@ -93,7 +93,7 @@ export function ProjectModal({ project }: { project: LocalizedProject }) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <ArrowUpRight className="size-3.5" />
+                  <ArrowRight className="size-3.5" />
                   {t('ui', 'liveDemo')}
                 </a>
               </Button>

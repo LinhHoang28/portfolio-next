@@ -31,8 +31,11 @@ export const eegBciUavControl: Project = {
       'Trained classification models for UAV flight direction control states.',
     ],
   },
+  // TODO(Linh): [số kênh EEG, số lớp lệnh, độ chính xác hiện tại].
+  result: null,
   results: null,
   lessons: null,
+  // TODO(Linh): thay ảnh cover cho eeg-based-brain-computer-interface-for-uav-control (public/projects/eeg-based-brain-computer-interface-for-uav-control/cover.webp)
   cover: {
     src: '/images/projects/eeg-based-brain-computer-interface-for-uav-control.avif',
     alt: {

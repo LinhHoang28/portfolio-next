@@ -1,4 +1,7 @@
 {
+  "site": {
+    "name": "Hoang Linh Dang"
+  },
   "nav": {
     "home": "Home",
     "about": "About",
@@ -57,11 +60,11 @@
     "problemPrefix": "Problem:"
   },
   "hero": {
-    "eyebrow": "Engineering Physics · Applied Science",
+    "eyebrow": "ENGINEERING PHYSICS · PRINCIPLES TO TECHNOLOGY",
     "headlineBefore": "Every modern technology begins as a",
-    "headlineAccent": "physical law",
-    "headlineAfter": ".",
-    "subtitle": "From wave interference and electromagnetic fields to solid-state physics — decoding how nature works is the foundation for engineering modern sensors, microchips, and autonomous systems.",
+    "headlineAccent": "physical law.",
+    "headlineAfter": "",
+    "subtitle": "From wave interference and electromagnetic fields to quantum mechanics and semiconductors — decoding how nature works is the foundation for engineering modern microchips, precision sensors, and autonomous systems.",
     "ctaProjects": "Explore Projects",
     "ctaLab": "Open Signal Lab",
     "canvasAria": "Interactive physics simulation canvas demonstrating how physical laws power modern technology",
@@ -97,7 +100,6 @@
     "awardsHeading": "Awards & Certifications",
     "skillsHeading": "Skills & Technologies",
     "portraitAlt": "Portrait photo of",
-    "thesisLabel": "Graduation Thesis:",
     "advisorLabel": "Advisor:",
     "gpaLabel": "GPA:",
     "coursesLabel": "Relevant Coursework:",
@@ -111,6 +113,7 @@
     "notFoundTitle": "Project Not Found",
     "statusCompleted": "Completed",
     "statusInProgress": "In Progress",
+    "statusExploratory": "Exploratory",
     "problemLabel": "01 · Problem",
     "approachLabel": "02 · Technical Approach",
     "resultsHeading": "Measured Results",
@@ -141,7 +144,7 @@
   "contact": {
     "pageEyebrow": "Contact",
     "pageTitle": "Contact",
-    "pageSubtitle": "Reach out regarding engineering projects, internship opportunities, or technical collaboration.",
+    "pageSubtitle": "Working on something, hiring interns, or curious about my projects? Write to me.",
     "directChannels": "Direct Channels",
     "sendMessageHeading": "Send a Message",
     "nameLabel": "Name",
@@ -155,19 +158,19 @@
     "submit": "Send Message",
     "sending": "Sending...",
     "mailtoFallback": "Send via Email App",
-    "requiredLegend": "* Required fields",
-    "errNameMin": "Please enter at least 2 characters for your name.",
+    "errNameMin": "Please enter your name.",
     "errNameMax": "Name must be 80 characters or fewer.",
     "errEmail": "Please enter a valid email address (e.g. name@example.com).",
     "errEmailMax": "Email address is too long.",
-    "errSubjectMin": "Please enter a subject of at least 3 characters.",
+    "errSubjectMin": "Please enter a subject.",
     "errSubjectMax": "Subject must be 120 characters or fewer.",
     "errMessageMin": "Message must be at least 10 characters long.",
     "errMessageMax": "Message must be 2000 characters or fewer.",
     "errTooFast": "Please take a few seconds to review your message before submitting.",
     "errRateLimit": "You sent a message recently. Please try again in a few minutes.",
     "errCheckFields": "Please check the highlighted fields below.",
-    "successMessage": "Message sent successfully. I'll get back to you soon!",
+    "errSendFailed": "Unable to send your message right now. Please use the direct email link below.",
+    "successMessage": "Message sent. Thanks for reaching out.",
     "honeypotSuccess": "Message received. Thank you!"
   },
   "lab": {
@@ -247,6 +250,7 @@
     "connectHeading": "Connect",
     "connectDesc": "Reach out directly via email or explore my code and engineering profile.",
     "copiedTooltip": "Copied!",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "copyrightAffiliation": "Dang Hoang Linh · Faculty of Physics & Engineering Physics, VNU-HCM"
   }
 }

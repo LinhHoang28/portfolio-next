@@ -1,4 +1,7 @@
 {
+  "site": {
+    "name": "Đặng Hoàng Linh"
+  },
   "nav": {
     "home": "Trang chủ",
     "about": "Giới thiệu",
@@ -34,7 +37,7 @@
     "all": "Tất cả",
     "printPdf": "In / Lưu PDF",
     "downloadPdf": "Tải PDF",
-    "viewGithub": "Xem trang GitHub",
+    "viewGithub": "Xem GitHub",
     "viewCv": "Xem CV",
     "contact": "Liên hệ",
     "aboutMe": "Về bản thân",
@@ -57,13 +60,13 @@
     "problemPrefix": "Bài toán:"
   },
   "hero": {
-    "eyebrow": "Vật lý Kỹ thuật · Khoa học & Công nghệ",
-    "headlineBefore": "Mọi công nghệ hiện đại đều bắt đầu từ một",
-    "headlineAccent": "quy luật Vật lý",
-    "headlineAfter": ".",
-    "subtitle": "Từ dao động sóng, trường điện từ đến vật liệu bán dẫn — hiểu sâu bản chất tự nhiên là chìa khóa để thiết kế nên vi mạch, cảm biến và các hệ thống tự động hóa ngày nay.",
-    "ctaProjects": "Khám phá dự án",
-    "ctaLab": "Thử nghiệm Lab",
+    "eyebrow": "VẬT LÝ KỸ THUẬT · NGUYÊN LÝ ĐẾN CÔNG NGHỆ",
+    "headlineBefore": "Mọi công nghệ hiện đại đều bắt nguồn từ một",
+    "headlineAccent": "quy luật Vật lý.",
+    "headlineAfter": "",
+    "subtitle": "Từ giao thoa sóng, trường điện từ đến cơ học lượng tử và vật liệu bán dẫn — giải mã quy luật vận hành của tự nhiên chính là nền tảng để kiến tạo vi mạch, cảm biến chính xác và các hệ thống tự động hóa ngày nay.",
+    "ctaProjects": "Xem các dự án",
+    "ctaLab": "Mở Signal Lab",
     "canvasAria": "Mô phỏng vật lý tương tác minh họa cách các quy luật vật lý tạo nên công nghệ hiện đại",
     "interactHint": "Rê chuột hoặc chạm để kích thích hệ",
     "appliedTechLabel": "ỨNG DỤNG CÔNG NGHỆ →",
@@ -80,8 +83,8 @@
   "home": {
     "featuredEyebrow": "Featured Work",
     "featuredHeading": "Dự án nổi bật",
-    "openSourceEyebrow": "Open Source",
-    "githubHeading": "Hoạt động trên GitHub",
+    "openSourceEyebrow": "Mã nguồn mở",
+    "githubHeading": "Hoạt động GitHub",
     "connectEyebrow": "Kết nối",
     "contactHeading": "Liên hệ với mình",
     "contactLeadBefore": "Bạn có ý tưởng dự án hoặc muốn trao đổi về kỹ thuật? Hãy để lại thông tin bên dưới hoặc xem qua",
@@ -97,7 +100,6 @@
     "awardsHeading": "Giải thưởng & Chứng chỉ",
     "skillsHeading": "Kỹ năng & Công nghệ",
     "portraitAlt": "Ảnh chân dung của",
-    "thesisLabel": "Đồ án tốt nghiệp:",
     "advisorLabel": "GVHD:",
     "gpaLabel": "GPA:",
     "coursesLabel": "Môn học tiêu biểu:",
@@ -111,6 +113,7 @@
     "notFoundTitle": "Không tìm thấy dự án",
     "statusCompleted": "Hoàn thành",
     "statusInProgress": "Đang thực hiện",
+    "statusExploratory": "Đang tìm hiểu",
     "problemLabel": "01 · Bài toán",
     "approachLabel": "02 · Hướng tiếp cận & Kiến trúc",
     "resultsHeading": "Kết quả đạt được",
@@ -141,7 +144,7 @@
   "contact": {
     "pageEyebrow": "Contact",
     "pageTitle": "Liên hệ",
-    "pageSubtitle": "Trao đổi về dự án kỹ thuật, cơ hội thực tập hoặc hợp tác phát triển sản phẩm.",
+    "pageSubtitle": "Bạn đang có dự án, tìm thực tập sinh, hay muốn trao đổi về sản phẩm mình làm? Nhắn cho mình nhé.",
     "directChannels": "Kênh kết nối trực tiếp",
     "sendMessageHeading": "Gửi tin nhắn",
     "nameLabel": "Họ tên",
@@ -155,26 +158,26 @@
     "submit": "Gửi tin nhắn",
     "sending": "Đang gửi...",
     "mailtoFallback": "Gửi qua ứng dụng Email",
-    "requiredLegend": "* Các trường bắt buộc",
-    "errNameMin": "Vui lòng nhập họ tên tối thiểu 2 ký tự.",
+    "errNameMin": "Vui lòng nhập họ tên.",
     "errNameMax": "Họ tên không vượt quá 80 ký tự.",
     "errEmail": "Email chưa hợp lệ (ví dụ: ten@example.com).",
     "errEmailMax": "Email quá dài.",
-    "errSubjectMin": "Vui lòng nhập chủ đề tối thiểu 3 ký tự.",
+    "errSubjectMin": "Vui lòng nhập chủ đề.",
     "errSubjectMax": "Chủ đề không vượt quá 120 ký tự.",
     "errMessageMin": "Nội dung tin nhắn cần ít nhất 10 ký tự.",
     "errMessageMax": "Nội dung không vượt quá 2000 ký tự.",
     "errTooFast": "Vui lòng dành vài giây kiểm tra thông tin trước khi gửi.",
     "errRateLimit": "Bạn vừa gửi liên hệ gần đây. Vui lòng thử lại sau ít phút.",
     "errCheckFields": "Vui lòng kiểm tra lại các trường bị đánh dấu bên dưới.",
-    "successMessage": "Đã gửi tin nhắn thành công. Mình sẽ phản hồi sớm nhất có thể!",
+    "errSendFailed": "Không gửi được tin nhắn lúc này. Bạn có thể gửi trực tiếp tới email bên dưới.",
+    "successMessage": "Đã gửi tin nhắn. Cảm ơn bạn đã liên hệ.",
     "honeypotSuccess": "Đã tiếp nhận thông tin. Cảm ơn bạn!"
   },
   "lab": {
     "pageEyebrow": "Interactive Engineering Lab",
     "pageTitle": "Phòng thí nghiệm Tín hiệu & Lấy mẫu",
     "pageSubtitle": "Trực quan hóa điều kiện lấy mẫu Nyquist-Shannon và đáp ứng làm mượt của bộ lọc thông thấp EMA.",
-    "eyebrow": "Interactive Lab · Signal Sampling & Filtering",
+    "eyebrow": "Signal Lab · Lấy mẫu & Lọc tín hiệu",
     "title": "Mô phỏng lấy mẫu Nyquist & Lọc thông thấp (EMA)",
     "aliasingPrefix": "Dưới chuẩn Nyquist: xuất hiện aliasing (fs <",
     "nyquistPrefix": "Đạt chuẩn Nyquist (fs ≥",
@@ -247,6 +250,7 @@
     "connectHeading": "Kết nối",
     "connectDesc": "Trao đổi trực tiếp qua email hoặc xem mã nguồn và hồ sơ kỹ thuật của mình.",
     "copiedTooltip": "Đã sao chép!",
-    "backToTop": "Lên đầu trang"
+    "backToTop": "Lên đầu trang",
+    "copyrightAffiliation": "Đặng Hoàng Linh · Khoa Vật lý – Vật lý Kỹ thuật, ĐHQG-HCM"
   }
 }

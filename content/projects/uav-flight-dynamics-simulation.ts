@@ -31,8 +31,11 @@ export const uavFlightDynamicsSimulation: Project = {
       'Plotted 3D trajectories and attitude responses over time with Matplotlib.',
     ],
   },
+  // TODO(Linh): Mô hình 6-DoF, [bước thời gian, kịch bản mô phỏng, kết quả định lượng].
+  result: null,
   results: null,
   lessons: null,
+  // TODO(Linh): thay ảnh cover cho uav-flight-dynamics-simulation (public/projects/uav-flight-dynamics-simulation/cover.webp)
   cover: {
     src: '/images/projects/uav-flight-dynamics-simulation.avif',
     alt: {

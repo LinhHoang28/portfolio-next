@@ -75,26 +75,26 @@ export async function SiteHeader({
   return (
     <header
       style={{ viewTransitionName: 'site-header' }}
-      className="sticky top-0 z-50 border-b border-border/80 bg-background/80 backdrop-blur-md print:hidden"
+      className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-xs print:hidden"
     >
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-15 max-w-[1100px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
         <Link
           href={`/${lang}` as Route}
-          className="group inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight transition-colors hover:text-foreground/85"
+          className="group inline-flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight transition-colors hover:text-tech-accent"
         >
           <Image
             src={brandLogoImg}
             alt=""
-            width={32}
-            height={32}
+            width={28}
+            height={28}
             priority
-            sizes="32px"
-            className="size-8 rounded-md border border-blue-500/25 object-cover shadow-[0_1px_2px_rgba(37,99,235,0.08)] ring-1 ring-blue-500/10 transition-all duration-150 group-hover:border-blue-500/45"
+            sizes="28px"
+            className="size-7 shrink-0 rounded-sm border border-border object-cover transition-colors duration-150 group-hover:border-tech-accent/60"
           />
-          <span>{profile.displayName}</span>
+          <span className="truncate font-heading">{dict.site.name}</span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Suspense fallback={null}>
             <CommandPalette
               entries={searchEntries}

@@ -27,6 +27,7 @@ export const skills: SkillGroup[] = [
       'Signal Processing',
       'Machine Learning',
       'Image Processing',
+      // TODO(Linh): bổ sung thư viện tôi thực sự dùng (ví dụ OpenCV, PyTorch)
     ],
   },
   {
