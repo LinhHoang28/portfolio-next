@@ -47,7 +47,7 @@ export function HeaderNav({ lang }: { lang: Locale }) {
   return (
     <nav
       aria-label={t('nav', 'mainNav')}
-      className="hidden items-center gap-1 sm:flex"
+      className="hidden items-center gap-0.5 md:flex lg:gap-1"
     >
       {navItems.map((item) => {
         const active = isRouteActive(pathname, item.href, lang);
@@ -57,9 +57,9 @@ export function HeaderNav({ lang }: { lang: Locale }) {
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'relative px-2.5 py-1.5 text-sm transition-colors duration-150',
+              'relative px-2 py-1.5 text-sm whitespace-nowrap transition-colors duration-150 lg:px-2.5',
               active
-                ? 'font-semibold text-foreground after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2px] after:bg-tech-accent'
+                ? 'font-semibold text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-tech-accent lg:after:inset-x-2.5'
                 : 'font-medium text-muted-foreground hover:text-foreground',
             )}
           >
@@ -145,8 +145,8 @@ export function MobileNav({ lang }: { lang: Locale }) {
   }, [mobileOpen]);
 
   return (
-    <div className="sm:hidden">
-      <div className="flex items-center gap-1">
+    <div className="md:hidden">
+      <div className="flex items-center gap-1.5">
         <LanguageSwitcher lang={lang} />
         <ThemeToggle />
         <Button

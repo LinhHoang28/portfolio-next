@@ -118,6 +118,76 @@ function ProjectActions({
   );
 }
 
+export function ProjectGridCard({
+  lang,
+  dict,
+  project,
+  index,
+  headingTag: CardHeading = 'h2',
+}: {
+  lang: Locale;
+  dict: Dictionary;
+  project: LocalizedProject;
+  index: number;
+  headingTag?: 'h2' | 'h3';
+}) {
+  const cardCover = project.coverImage ?? project.cover;
+  const detailHref = `/${lang}/projects/${project.slug}` as Route;
+
+  return (
+    <article className="flex h-full flex-col gap-3">
+      <Link
+        href={detailHref}
+        transitionTypes={['nav-forward']}
+        className="group block"
+      >
+        <ProjectCover
+          cover={cardCover}
+          slug={project.slug}
+          category={project.category}
+          className={cn(
+            'transition-colors duration-200 group-hover:border-tech-accent/55',
+          )}
+        />
+      </Link>
+
+      <div className="flex flex-1 flex-col gap-2.5 pt-0.5">
+        <ProjectMeta
+          index={index}
+          year={project.year}
+          status={project.status}
+          statusLabel={getProjectStatusLabel(project.status, dict.projects)}
+        />
+
+        <CardHeading className="font-heading text-lg font-semibold leading-snug tracking-tight">
+          <Link
+            href={detailHref}
+            transitionTypes={['nav-forward']}
+            className="transition-colors hover:text-tech-accent"
+          >
+            {project.title}
+          </Link>
+        </CardHeading>
+
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          {project.tagline}
+        </p>
+
+        {has(project.result) && (
+          <p className="border-l-2 border-tech-accent/55 pl-2.5 text-xs leading-relaxed font-medium text-foreground/85">
+            {project.result}
+          </p>
+        )}
+
+        <div className="mt-auto space-y-2.5 pt-1">
+          <StackList stack={project.stack} />
+          <ProjectActions lang={lang} dict={dict} project={project} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function ProjectList({
   lang,
   dict,
@@ -194,64 +264,16 @@ export function ProjectList({
       )}
 
       <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2">
-        {gridProjects.map((project, idx) => {
-          const displayIndex = hasFeaturedLead ? idx + 1 : idx;
-          const cardCover = project.coverImage ?? project.cover;
-          const detailHref = `/${lang}/projects/${project.slug}` as Route;
-
-          return (
-            <article key={project.slug} className="flex h-full flex-col gap-3">
-              <Link
-                href={detailHref}
-                transitionTypes={['nav-forward']}
-                className="group block"
-              >
-                <ProjectCover
-                  cover={cardCover}
-                  slug={project.slug}
-                  category={project.category}
-                  className={cn(
-                    'transition-colors duration-200 group-hover:border-tech-accent/55',
-                  )}
-                />
-              </Link>
-
-              <div className="flex flex-1 flex-col gap-2.5 pt-0.5">
-                <ProjectMeta
-                  index={displayIndex}
-                  year={project.year}
-                  status={project.status}
-                  statusLabel={getProjectStatusLabel(project.status, dict.projects)}
-                />
-
-                <CardHeading className="font-heading text-lg font-semibold leading-snug tracking-tight">
-                  <Link
-                    href={detailHref}
-                    transitionTypes={['nav-forward']}
-                    className="transition-colors hover:text-tech-accent"
-                  >
-                    {project.title}
-                  </Link>
-                </CardHeading>
-
-                <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                  {project.tagline}
-                </p>
-
-                {has(project.result) && (
-                  <p className="border-l-2 border-tech-accent/55 pl-2.5 text-xs leading-relaxed font-medium text-foreground/85">
-                    {project.result}
-                  </p>
-                )}
-
-                <div className="mt-auto space-y-2.5 pt-1">
-                  <StackList stack={project.stack} />
-                  <ProjectActions lang={lang} dict={dict} project={project} />
-                </div>
-              </div>
-            </article>
-          );
-        })}
+        {gridProjects.map((project, idx) => (
+          <ProjectGridCard
+            key={project.slug}
+            lang={lang}
+            dict={dict}
+            project={project}
+            index={hasFeaturedLead ? idx + 1 : idx}
+            headingTag={CardHeading}
+          />
+        ))}
       </div>
     </div>
   );

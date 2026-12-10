@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Route } from 'next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/get-dictionary';
 import { site } from '@/content/site';
@@ -73,20 +73,18 @@ export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                 className="group inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-tech-accent hover:decoration-tech-accent"
               >
                 <span>{dict.hero.ctaLab}</span>
-                <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+                <ArrowUpRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             )}
           </div>
 
-          {site.availability.open && (
-            <div className="mt-8 flex items-center gap-2 border-t border-border/80 pt-4 font-sans text-xs text-muted-foreground">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
-              />
-              <span>{dict.footer.availability}</span>
-            </div>
-          )}
+          <div className="mt-8 flex items-center gap-2 border-t border-border/80 pt-4 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <span
+              aria-hidden="true"
+              className="size-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"
+            />
+            <span>{dict.hero.statusLabel}</span>
+          </div>
         </div>
 
         {/* Right Column: Bench Physics Viewport */}

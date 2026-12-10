@@ -55,7 +55,7 @@ export default async function HomePage({
     getFeaturedProjects(lang, 3),
   ]);
 
-  const sameAs = [profile.github, profile.linkedin].filter(has);
+  const sameAs = [profile.github, profile.linkedin, profile.facebook].filter(has);
   const alumniOf = education.map((edu) => ({
     '@type': 'CollegeOrUniversity',
     name: pick(edu.school, lang),

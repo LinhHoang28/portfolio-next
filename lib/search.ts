@@ -124,6 +124,18 @@ export async function buildSearchIndex(
       external: true,
     });
   }
+  if (has(profile.facebook)) {
+    externalEntries.push({
+      id: 'open-facebook',
+      group: utilGroup,
+      label: dict.palette.openFacebook,
+      subtitle: dict.site.name,
+      keywords: 'facebook profile social sky.hoang',
+      icon: 'user',
+      href: profile.facebook,
+      external: true,
+    });
+  }
 
   return [...pages, ...projectEntries, ...externalEntries];
 }

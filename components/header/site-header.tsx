@@ -38,7 +38,7 @@ function HeaderNavFallback({
   return (
     <nav
       aria-label={dict.nav.mainNav}
-      className="hidden items-center gap-1 sm:flex"
+      className="hidden items-center gap-1 md:flex"
     >
       {navItems.map((item) => (
         <Link
@@ -77,7 +77,7 @@ export async function SiteHeader({
       style={{ viewTransitionName: 'site-header' }}
       className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-xs print:hidden"
     >
-      <div className="mx-auto flex h-15 max-w-[1100px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+      <div className="mx-auto flex h-15 max-w-[1152px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
         <Link
           href={`/${lang}` as Route}
           className="group inline-flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight transition-colors hover:text-tech-accent"
@@ -107,7 +107,7 @@ export async function SiteHeader({
           </Suspense>
           <Suspense
             fallback={
-              <div className="flex items-center gap-1 sm:hidden">
+              <div className="flex items-center gap-1 md:hidden">
                 <ThemeToggle />
               </div>
             }

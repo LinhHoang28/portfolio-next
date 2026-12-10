@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from '@/components/theme-provider';
+import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n/dictionary-provider';
 
@@ -26,23 +26,27 @@ export function ThemeToggle() {
       ? t('ui', 'switchToLight')
       : t('ui', 'switchToDark');
 
+  function handleToggle() {
+    const currentlyDark =
+      resolvedTheme === 'dark' ||
+      (resolvedTheme === undefined &&
+        typeof document !== 'undefined' &&
+        document.documentElement.classList.contains('dark'));
+    setTheme(currentlyDark ? 'light' : 'dark');
+  }
+
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="outline"
       size="icon"
       aria-label={label}
       title={label}
-      className="size-11 cursor-pointer sm:size-8"
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      className="size-11 cursor-pointer border-border bg-muted/40 hover:bg-muted/70 sm:size-8"
+      onClick={handleToggle}
     >
-      {!mounted ? (
-        <span aria-hidden="true" className="size-4" />
-      ) : isDark ? (
-        <Sun className="size-4" />
-      ) : (
-        <Moon className="size-4" />
-      )}
+      <Sun aria-hidden="true" className="hidden size-4 dark:block" />
+      <Moon aria-hidden="true" className="block size-4 dark:hidden" />
     </Button>
   );
 }

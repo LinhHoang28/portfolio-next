@@ -43,14 +43,15 @@ export function CommandPalette({
         variant="outline"
         size="sm"
         aria-label={t('palette', 'triggerAria')}
+        title={t('palette', 'triggerAria')}
         onClick={() => {
           setHasLoaded(true);
           setOpen(true);
         }}
-        className="hidden h-8 cursor-pointer items-center justify-start gap-2 bg-muted/35 px-3 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground md:inline-flex md:w-28 lg:w-64"
+        className="hidden h-8 cursor-pointer items-center justify-center gap-2 bg-muted/35 px-0 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground md:inline-flex md:w-8 lg:w-44 lg:justify-start lg:px-3 xl:w-60"
       >
-        <Search className="size-3.5" />
-        <span>{t('palette', 'triggerLabel')}</span>
+        <Search className="size-3.5 shrink-0" />
+        <span className="hidden lg:inline">{t('palette', 'triggerLabel')}</span>
       </Button>
 
       {hasLoaded && (

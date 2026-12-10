@@ -60,13 +60,14 @@
     "problemPrefix": "Problem:"
   },
   "hero": {
-    "eyebrow": "ENGINEERING PHYSICS · PRINCIPLES TO TECHNOLOGY",
-    "headlineBefore": "Every modern technology begins as a",
-    "headlineAccent": "physical law.",
+    "eyebrow": "PHYSICS · ENGINEERING · TECHNOLOGY",
+    "headlineBefore": "Every modern technology begins with",
+    "headlineAccent": "physical laws.",
     "headlineAfter": "",
-    "subtitle": "From wave interference and electromagnetic fields to quantum mechanics and semiconductors — decoding how nature works is the foundation for engineering modern microchips, precision sensors, and autonomous systems.",
+    "subtitle": "From wave oscillations to the motion of objects and the microscopic world, the principles of Physics form the foundation of the technologies around us.",
     "ctaProjects": "Explore Projects",
-    "ctaLab": "Open Signal Lab",
+    "ctaLab": "Physics Lab",
+    "statusLabel": "EXPLORING THE PRINCIPLES BEHIND TECHNOLOGY",
     "canvasAria": "Interactive physics simulation canvas demonstrating how physical laws power modern technology",
     "interactHint": "Move cursor or click to perturb",
     "appliedTechLabel": "APPLIED TECH →",
@@ -92,7 +93,8 @@
     "contactLeadAfter": "."
   },
   "about": {
-    "eyebrow": "About",
+    "eyebrow": "About Me",
+    "subtitle": "Engineering Physics Student · VNU-HCMUS",
     "title": "About",
     "educationHeading": "Education",
     "timelineHeading": "Education & Experience Timeline",
@@ -228,7 +230,8 @@
     "copyEmail": "Copy contact email",
     "copiedEmail": "Email copied!",
     "openGithub": "Open GitHub Profile",
-    "openLinkedin": "Open LinkedIn Profile"
+    "openLinkedin": "Open LinkedIn Profile",
+    "openFacebook": "Open Facebook Profile"
   },
   "notFound": {
     "title": "Page Not Found",

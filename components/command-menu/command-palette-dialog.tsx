@@ -3,7 +3,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Route } from 'next';
-import { useTheme } from '@/components/theme-provider';
+import { useTheme } from 'next-themes';
 import {
   Activity,
   ArrowRight,

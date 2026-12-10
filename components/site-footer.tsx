@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Route } from 'next';
-import { cacheLife } from 'next/cache';
 import { Compass, Send } from 'lucide-react';
 import brandLogoImg from '@/public/images/logo.png';
 import type { Locale } from '@/i18n/config';
@@ -10,13 +9,18 @@ import { profile } from '@/content/profile';
 import { site } from '@/content/site';
 import { has } from '@/content/types';
 import { BackToTopButton } from '@/components/back-to-top-button';
-import { FooterConnectIcons } from '@/components/footer-connect-icons';
+import {
+  FacebookIcon,
+  GitHubIcon,
+  LinkedInIcon,
+} from '@/components/brand-icons';
+import { FooterCopyEmailButton } from '@/components/footer-connect-icons';
 
-async function CurrentYear() {
-  'use cache';
-  cacheLife('days');
-  return <>{new Date().getFullYear()}</>;
-}
+const FOOTER_ICON_BUTTON_BASE =
+  'group relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background/85 text-foreground/90 transition-colors duration-150 hover:border-tech-accent hover:bg-tech-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] sm:h-9 sm:w-9 dark:bg-card/85 dark:hover:border-tech-accent dark:hover:bg-tech-accent dark:hover:text-zinc-950';
+
+const FOOTER_TOOLTIP_BASE =
+  'pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-border bg-card px-2 py-0.5 font-sans text-[11px] font-medium text-foreground opacity-0 shadow-xs transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100';
 
 export function SiteFooter({
   lang,
@@ -35,6 +39,18 @@ export function SiteFooter({
       : []),
     ...(site.features.contact
       ? [{ href: `/${lang}/contact` as Route, label: dict.nav.contact }]
+      : []),
+  ];
+
+  const socialLinks = [
+    ...(has(profile.github)
+      ? [{ label: 'GitHub', href: profile.github, Icon: GitHubIcon }]
+      : []),
+    ...(has(profile.linkedin)
+      ? [{ label: 'LinkedIn', href: profile.linkedin, Icon: LinkedInIcon }]
+      : []),
+    ...(has(profile.facebook)
+      ? [{ label: 'Facebook', href: profile.facebook, Icon: FacebookIcon }]
       : []),
   ];
 
@@ -108,12 +124,34 @@ export function SiteFooter({
               {dict.footer.connectDesc}
             </p>
 
-            <FooterConnectIcons
-              email={has(profile.email) ? profile.email : null}
-              github={profile.github}
-              linkedin={has(profile.linkedin) ? profile.linkedin : null}
-              copiedLabel={dict.footer.copiedTooltip}
-            />
+            <div className="mt-3.5 flex items-center gap-2">
+              {has(profile.email) && (
+                <FooterCopyEmailButton
+                  email={profile.email}
+                  copyLabel={dict.ui.copyEmail}
+                  copiedLabel={dict.footer.copiedTooltip}
+                  buttonClassName={FOOTER_ICON_BUTTON_BASE}
+                  tooltipClassName={FOOTER_TOOLTIP_BASE}
+                />
+              )}
+
+              {socialLinks.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className={FOOTER_ICON_BUTTON_BASE}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span aria-hidden="true" className={FOOTER_TOOLTIP_BASE}>
+                    {label}
+                  </span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -121,7 +159,7 @@ export function SiteFooter({
         <div className="grid grid-cols-1 items-center justify-items-center gap-2 border-t border-border/70 py-4 text-xs text-muted-foreground md:grid-cols-[1fr_auto_1fr]">
           <div className="hidden md:block" aria-hidden="true" />
           <p className="text-center tabular-nums">
-            © <CurrentYear /> {dict.footer.copyrightAffiliation}
+            © {new Date().getFullYear()} {dict.footer.copyrightAffiliation}
           </p>
           <div className="md:justify-self-end">
             <BackToTopButton label={dict.footer.backToTop} />

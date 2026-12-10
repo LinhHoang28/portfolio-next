@@ -15,6 +15,7 @@ import { infraredProductCounter } from './infrared-product-counter-circuit';
 import { oopLogisticsSystem } from './object-oriented-logistics-management-system';
 import { strokeRiskMl } from './machine-learning-for-stroke-risk-prediction';
 import { portfolioNext } from './portfolio';
+import { financePlanner } from './finance-planner';
 
 export const projects: Project[] = [
   uavFlightDynamicsSimulation,
@@ -24,6 +25,7 @@ export const projects: Project[] = [
   oopLogisticsSystem,
   strokeRiskMl,
   portfolioNext,
+  financePlanner,
 ];
 
 export const ALL_PROJECT_CATEGORIES: ProjectCategory[] = [

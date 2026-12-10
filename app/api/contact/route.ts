@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getDictionary } from '@/i18n/get-dictionary';
 
-// Next.js 16 with cacheComponents runs Route Handlers on the Node.js runtime by default.
+// Next.js 16 Route Handlers run on the Node.js runtime by default.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: Request) {

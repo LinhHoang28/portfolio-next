@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   RotateCcw,
 } from 'lucide-react';
-import { useTheme } from '@/components/theme-provider';
+import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n/dictionary-provider';
 import { readCanvasPalette } from '@/lib/css-tokens';

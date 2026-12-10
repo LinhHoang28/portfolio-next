@@ -24,5 +24,6 @@ export const site = {
   social: {
     github: profile.github,
     linkedin: profile.linkedin as Maybe<string>,
+    facebook: profile.facebook as Maybe<string>,
   },
 } as const;

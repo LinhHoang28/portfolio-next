@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -27,6 +26,8 @@ import {
 } from '@/components/projects/project-status-badge';
 import { Button } from '@/components/ui/button';
 import { PageViewTransition } from '@/components/page-view-transition';
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   const visible = getVisibleProjects();
@@ -63,23 +64,7 @@ export async function generateMetadata({
   );
 }
 
-function ProjectDetailSkeleton() {
-  return (
-    <div className="space-y-6">
-      <div className="h-7 w-40 animate-pulse rounded bg-muted" />
-      <div className="space-y-3 border-t pt-6">
-        <div className="h-9 w-2/3 animate-pulse rounded bg-muted" />
-        <div className="h-5 w-full max-w-2xl animate-pulse rounded bg-muted/80" />
-        <div className="flex gap-2 pt-1">
-          <div className="h-6 w-16 animate-pulse rounded bg-muted/70" />
-          <div className="h-6 w-16 animate-pulse rounded bg-muted/70" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-async function ProjectDetailContent({
+export default async function ProjectDetailPage({
   params,
 }: {
   params: Promise<{ lang: string; slug: string }>;
@@ -117,8 +102,10 @@ async function ProjectDetailContent({
   };
 
   return (
-    <div className="space-y-6">
-      <script
+    <PageViewTransition>
+      <main className="mx-auto max-w-5xl space-y-6 px-4 py-12 sm:px-6 sm:py-16">
+        <div className="space-y-6">
+          <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(projectJsonLd).replace(/</g, '\\u003c'),
@@ -377,21 +364,7 @@ async function ProjectDetailContent({
         </nav>
       )}
       </article>
-    </div>
-  );
-}
-
-export default function ProjectDetailPage({
-  params,
-}: {
-  params: Promise<{ lang: string; slug: string }>;
-}) {
-  return (
-    <PageViewTransition>
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-12 sm:px-6 sm:py-16">
-        <Suspense fallback={<ProjectDetailSkeleton />}>
-          <ProjectDetailContent params={params} />
-        </Suspense>
+        </div>
       </main>
     </PageViewTransition>
   );

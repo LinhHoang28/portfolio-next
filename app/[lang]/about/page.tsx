@@ -38,7 +38,7 @@ export async function generateMetadata({
     lang,
     '/about',
     dict.about.title,
-    `${dict.site.name} — ${pick(profile.headline, lang)}`,
+    `${dict.site.name} — ${dict.about.subtitle}`,
   );
 }
 
@@ -92,7 +92,7 @@ export default async function AboutPage({
                 {dict.site.name}
               </h1>
               <p className="mt-2.5 font-sans text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
-                {pick(profile.headline, lang)}
+                {dict.about.subtitle}
               </p>
             </div>
 

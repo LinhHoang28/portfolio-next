@@ -60,13 +60,14 @@
     "problemPrefix": "Bài toán:"
   },
   "hero": {
-    "eyebrow": "VẬT LÝ KỸ THUẬT · NGUYÊN LÝ ĐẾN CÔNG NGHỆ",
-    "headlineBefore": "Mọi công nghệ hiện đại đều bắt nguồn từ một",
+    "eyebrow": "PHYSICS · ENGINEERING · TECHNOLOGY",
+    "headlineBefore": "Mọi công nghệ hiện đại đều bắt nguồn từ những",
     "headlineAccent": "quy luật Vật lý.",
     "headlineAfter": "",
-    "subtitle": "Từ giao thoa sóng, trường điện từ đến cơ học lượng tử và vật liệu bán dẫn — giải mã quy luật vận hành của tự nhiên chính là nền tảng để kiến tạo vi mạch, cảm biến chính xác và các hệ thống tự động hóa ngày nay.",
-    "ctaProjects": "Xem các dự án",
-    "ctaLab": "Mở Signal Lab",
+    "subtitle": "Từ những dao động của sóng đến chuyển động của vật thể và thế giới vi mô, các nguyên lý Vật lý chính là nền tảng tạo nên những công nghệ quanh chúng ta.",
+    "ctaProjects": "Khám phá dự án",
+    "ctaLab": "Physics Lab",
+    "statusLabel": "EXPLORING THE PRINCIPLES BEHIND TECHNOLOGY",
     "canvasAria": "Mô phỏng vật lý tương tác minh họa cách các quy luật vật lý tạo nên công nghệ hiện đại",
     "interactHint": "Rê chuột hoặc chạm để kích thích hệ",
     "appliedTechLabel": "ỨNG DỤNG CÔNG NGHỆ →",
@@ -92,7 +93,8 @@
     "contactLeadAfter": "."
   },
   "about": {
-    "eyebrow": "About",
+    "eyebrow": "About Me",
+    "subtitle": "Engineering Physics Student · VNU-HCMUS",
     "title": "Giới thiệu",
     "educationHeading": "Học vấn",
     "timelineHeading": "Hành trình học tập & Công việc",
@@ -228,7 +230,8 @@
     "copyEmail": "Sao chép email liên hệ",
     "copiedEmail": "Đã sao chép email!",
     "openGithub": "Mở trang GitHub cá nhân",
-    "openLinkedin": "Mở trang LinkedIn cá nhân"
+    "openLinkedin": "Mở trang LinkedIn cá nhân",
+    "openFacebook": "Mở trang Facebook cá nhân"
   },
   "notFound": {
     "title": "Không tìm thấy trang",

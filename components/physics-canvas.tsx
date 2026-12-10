@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type PointerEvent,
 } from 'react';
-import { useTheme } from '@/components/theme-provider';
+import { useTheme } from 'next-themes';
 import { readCanvasPalette, type CanvasPalette } from '@/lib/css-tokens';
 import { cn } from '@/lib/utils';
 

@@ -1,24 +1,32 @@
 'use client';
 
-import { useTransition } from 'react';
+import { Fragment, useTransition, type ReactNode } from 'react';
 import type { Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { Locale } from '@/i18n/config';
-import type { Dictionary } from '@/i18n/get-dictionary';
-import type { LocalizedProject, ProjectCategory } from '@/content/types';
+import type { ProjectCategory } from '@/content/types';
 import type { FilterOption } from '@/components/projects/tag-filter';
-import { ProjectList } from '@/components/projects/project-list';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-type Props = {
-  lang: Locale;
-  dict: Dictionary;
-  projects: LocalizedProject[];
-  options: FilterOption[];
+export type ProjectBrowserItem = {
+  slug: string;
+  categories: ProjectCategory[];
+  node: ReactNode;
 };
 
-export function ProjectsBrowser({ lang, dict, projects, options }: Props) {
+type Props = {
+  lang: Locale;
+  options: FilterOption[];
+  items: ProjectBrowserItem[];
+  labels: {
+    all: string;
+    filterByTag: string;
+    noMatchingProjects: string;
+  };
+};
+
+export function ProjectsBrowser({ lang, options, items, labels }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -26,13 +34,13 @@ export function ProjectsBrowser({ lang, dict, projects, options }: Props) {
   const activeCategory =
     searchParams.get('c') ?? searchParams.get('tag') ?? '';
 
-  const showFilter = projects.length > 3 && options.length > 1;
+  const showFilter = items.length > 3 && options.length > 1;
 
   const filtered = activeCategory
-    ? projects.filter((p) =>
-        p.category.includes(activeCategory as ProjectCategory),
+    ? items.filter((item) =>
+        item.categories.includes(activeCategory as ProjectCategory),
       )
-    : projects;
+    : items;
 
   function selectCategory(next: string) {
     const target =
@@ -50,7 +58,7 @@ export function ProjectsBrowser({ lang, dict, projects, options }: Props) {
       {showFilter && (
         <div
           role="group"
-          aria-label={dict.ui.filterByTag}
+          aria-label={labels.filterByTag}
           className="flex flex-wrap gap-2"
         >
           <Button
@@ -61,7 +69,7 @@ export function ProjectsBrowser({ lang, dict, projects, options }: Props) {
             onClick={() => selectCategory('')}
             className="cursor-pointer"
           >
-            {dict.ui.all}
+            {labels.all}
           </Button>
           {options.map((opt) => {
             const active = opt.value === activeCategory;
@@ -88,7 +96,19 @@ export function ProjectsBrowser({ lang, dict, projects, options }: Props) {
           isPending && 'opacity-70',
         )}
       >
-        <ProjectList lang={lang} dict={dict} projects={filtered} />
+        {filtered.length === 0 ? (
+          <div className="rounded-md border border-dashed border-border p-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              {labels.noMatchingProjects}
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2">
+            {filtered.map((item) => (
+              <Fragment key={item.slug}>{item.node}</Fragment>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

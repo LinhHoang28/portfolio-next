@@ -11,8 +11,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  allowedDevOrigins: ['10.0.180.40', '127.0.0.1'],
   reactCompiler: true,
   typedRoutes: true,
   poweredByHeader: false,

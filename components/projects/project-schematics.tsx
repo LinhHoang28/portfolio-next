@@ -248,6 +248,64 @@ function AiMetricsSchematic() {
   );
 }
 
+function FinancePlannerSchematic() {
+  return (
+    <svg
+      viewBox="0 0 400 225"
+      fill="none"
+      aria-hidden="true"
+      className="h-full w-full"
+    >
+      {/* Donut chart card */}
+      <rect x="38" y="46" width="136" height="136" rx="8" className="fill-card stroke-border" strokeWidth="1.2" />
+      <circle cx="106" cy="114" r="36" className="stroke-muted" strokeWidth="12" />
+      <circle
+        cx="106"
+        cy="114"
+        r="36"
+        className="stroke-tech-accent"
+        strokeWidth="12"
+        strokeDasharray="135 226"
+        strokeLinecap="round"
+        transform="rotate(-90 106 114)"
+      />
+      <circle
+        cx="106"
+        cy="114"
+        r="36"
+        className="stroke-emerald-500/85"
+        strokeWidth="12"
+        strokeDasharray="58 226"
+        strokeDashoffset="-142"
+        strokeLinecap="round"
+        transform="rotate(-90 106 114)"
+      />
+      <text x="106" y="118" textAnchor="middle" className="fill-foreground font-sans tabular-nums text-[11px] font-semibold">
+        VND INT
+      </text>
+
+      {/* Wishlist milestone progress bars */}
+      <rect x="194" y="46" width="168" height="136" rx="8" className="fill-card stroke-border" strokeWidth="1.2" />
+      <text x="212" y="70" className="fill-muted-foreground font-sans tabular-nums text-[9px] font-semibold">
+        WISHLIST MILESTONES
+      </text>
+      <rect x="212" y="84" width="132" height="8" rx="4" className="fill-muted" />
+      <rect x="212" y="84" width="132" height="8" rx="4" className="fill-emerald-500/85" />
+      <rect x="212" y="110" width="132" height="8" rx="4" className="fill-muted" />
+      <rect x="212" y="110" width="99" height="8" rx="4" className="fill-tech-accent" />
+      <rect x="212" y="136" width="132" height="8" rx="4" className="fill-muted" />
+      <rect x="212" y="136" width="66" height="8" rx="4" className="fill-tech-accent/65" />
+      <text x="212" y="164" className="fill-muted-foreground font-sans tabular-nums text-[9px]">
+        50% · 75% · 100%
+      </text>
+
+      <text x="18" y="22" className="fill-muted-foreground font-sans tabular-nums text-[10px]">
+        FINANCE PLANNER · NEXT.JS + PRISMA
+      </text>
+    </svg>
+  );
+}
+
 export function ProjectSchematic({
   slug,
   category,
@@ -267,6 +325,9 @@ export function ProjectSchematic({
   }
   if (slug === 'machine-learning-for-stroke-risk-prediction') {
     return <AiMetricsSchematic />;
+  }
+  if (slug === 'finance-planner') {
+    return <FinancePlannerSchematic />;
   }
   if (
     slug === 'object-oriented-logistics-management-system' ||

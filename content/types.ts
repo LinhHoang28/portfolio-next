@@ -46,6 +46,7 @@ export type Profile = {
   email: Maybe<string>;
   phone: Maybe<string>;
   linkedin: Maybe<string>;
+  facebook: Maybe<string>;
   github: string;
   photo: Maybe<MediaAsset>;
 };

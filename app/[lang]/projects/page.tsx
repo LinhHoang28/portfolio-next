@@ -7,7 +7,11 @@ import { pageMetadata } from '@/lib/seo';
 import type { ProjectCategory } from '@/content/types';
 import { getActiveCategories, getAllProjects } from '@/content/projects';
 import type { FilterOption } from '@/components/projects/tag-filter';
-import { ProjectsBrowser } from '@/components/projects/projects-browser';
+import { ProjectGridCard } from '@/components/projects/project-list';
+import {
+  ProjectsBrowser,
+  type ProjectBrowserItem,
+} from '@/components/projects/projects-browser';
 import { PageViewTransition } from '@/components/page-view-transition';
 
 export async function generateMetadata({
@@ -78,6 +82,20 @@ export default async function ProjectsPage({
     label: categoryLabels[cat],
   }));
 
+  const items: ProjectBrowserItem[] = projects.map((project, idx) => ({
+    slug: project.slug,
+    categories: project.category,
+    node: (
+      <ProjectGridCard
+        lang={lang}
+        dict={dict}
+        project={project}
+        index={idx}
+        headingTag="h2"
+      />
+    ),
+  }));
+
   return (
     <PageViewTransition>
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
@@ -100,9 +118,13 @@ export default async function ProjectsPage({
         >
           <ProjectsBrowser
             lang={lang}
-            dict={dict}
-            projects={projects}
             options={options}
+            items={items}
+            labels={{
+              all: dict.ui.all,
+              filterByTag: dict.ui.filterByTag,
+              noMatchingProjects: dict.ui.noMatchingProjects,
+            }}
           />
         </Suspense>
       </main>

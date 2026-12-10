@@ -25,14 +25,14 @@ export const portfolioNext: Project = {
   },
   approach: {
     vi: [
-      'Áp dụng Cache Components & Partial Prerendering để giữ App Shell tĩnh phản hồi tức thì.',
-      'Định tuyến song ngữ `[lang]` kèm `proxy.ts`, `@modal` Intercepting Routes và React 19.3 `<ViewTransition>`.',
-      'Xác thực form phía server bằng Zod, xử lý tác vụ gửi ngầm với `after()`.',
+      'Định tuyến song ngữ `[lang]` kết hợp `proxy.ts` chuẩn hóa HTTP 404, `@modal` Intercepting Routes và React 19.3 `<ViewTransition>`.',
+      "Giữ toàn bộ layout/page ở Server Component với `revalidate: 3600` cho GitHub API, tách `'use client'` về các component lá.",
+      'Xác thực form phía server bằng Zod, xử lý tác vụ gửi ngầm với `after()` và tích hợp Signal Lab trên Canvas.',
     ],
     en: [
-      'Enabled Cache Components & Partial Prerendering for an instant static App Shell.',
-      'Built `[lang]` sub-path i18n with `proxy.ts`, `@modal` Intercepting Routes, and React 19.3 `<ViewTransition>`.',
-      'Validated contact submissions on the server with Zod and scheduled background delivery via `after()`.',
+      'Built `[lang]` sub-path i18n with `proxy.ts` HTTP 404 enforcement, `@modal` Intercepting Routes, and React 19.3 `<ViewTransition>`.',
+      'Kept all layouts and pages as Server Components with `revalidate: 3600` GitHub caching and isolated client leaves.',
+      'Validated contact submissions on the server with Zod, scheduled delivery via `after()`, and built a Canvas Signal Lab.',
     ],
   },
   bullets: {
@@ -60,7 +60,11 @@ export const portfolioNext: Project = {
     height: 738,
   },
   gallery: null,
-  links: { repo: null, demo: null, report: null },
+  links: {
+    repo: 'https://github.com/LinhHoang28/portfolio-next',
+    demo: 'https://linhhoang28.vercel.app',
+    report: null,
+  },
   inCv: true,
-  updatedAt: '2026-12-06',
+  updatedAt: '2026-12-10',
 };

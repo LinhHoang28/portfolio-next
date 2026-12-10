@@ -12,7 +12,8 @@ export const skills: SkillGroup[] = [
       'Circuit Design',
       'Digital Electronics',
       'CAD',
-      'LM35 / LDR Sensors',
+      'Sensors & Interfacing',
+      'PLC',
     ],
   },
   {
@@ -42,6 +43,8 @@ export const skills: SkillGroup[] = [
       'TypeScript',
       'Tailwind CSS v4',
       'C++ (OOP)',
+      'Databases & SQL',
+      'Computer Networks',
       'Git / GitHub',
     ],
   },
